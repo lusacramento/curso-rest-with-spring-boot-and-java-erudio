@@ -5,5 +5,12 @@ export default defineNuxtConfig({
   devServer: {
     port: 3010,
   },
+
+  sourcemap: {
+    server: true,
+    client: true,
+  },
+  
+  css: ['bootstrap/dist/css/bootstrap.min.css'],
   modules: ['usebootstrap', '@pinia/nuxt', '@nuxtjs/google-fonts']
 })
