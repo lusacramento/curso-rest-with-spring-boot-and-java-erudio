@@ -1,6 +1,5 @@
 <template>
   <div>
-
     <BForm>
       <BFormControl margin="b-3">
         <BFormLabel>Nome de usuário</BFormLabel>
@@ -24,6 +23,7 @@ const username = ref('');
 const password = ref('');
 
 async function handleSubmit() {
+
   const credentials = {
     username: username.value,
     password: password.value
