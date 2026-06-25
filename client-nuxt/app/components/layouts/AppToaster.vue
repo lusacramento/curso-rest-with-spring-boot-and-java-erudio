@@ -9,7 +9,7 @@
         <small>Fecha em {{ countdown }}s</small>
         <button type="button" class="btn-close" @click="closeToast" aria-label="Close"></button>
       </div>
-      <div class="toast-body" :class="`text-${toast.text}`">
+      <div class="toast-body breaked-line" :class="`text-${toast.text}`">
         {{ toast.bodyText }}
       </div>
     </div>
@@ -29,3 +29,8 @@ onBeforeUnmount(() => {
   clearActiveTimers()
 })
 </script>
+<style scoped>
+.breaked-line {
+  white-space: pre-line;
+}
+</style>
