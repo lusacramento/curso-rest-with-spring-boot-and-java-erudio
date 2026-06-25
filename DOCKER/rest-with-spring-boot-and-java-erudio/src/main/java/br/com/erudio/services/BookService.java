@@ -65,6 +65,11 @@ public class BookService {
         return dto;
     }
 
+    public long count(){
+        logger.info("Counting books...");
+        return repository.count();
+    }
+
 
     public BookDTO create(BookDTO book) {
         if(book == null) throw new RequiredObjectIsNullException();

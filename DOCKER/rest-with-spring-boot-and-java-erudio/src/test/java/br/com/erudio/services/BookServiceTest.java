@@ -399,4 +399,11 @@ public class BookServiceTest {
         assertEquals(65.10, personSeven.getPrice());
         assertEquals("Peau noire, masques blancs - 7ª edicao", personSeven.getTitle());
     }
+
+    @Test
+    void countTest(){
+        when(repository.count()).thenReturn(9L);
+        var count = service.count();
+        assertEquals(9, count);
+    }
 }

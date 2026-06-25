@@ -22,7 +22,7 @@ import static io.restassured.RestAssured.given;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(webEnvironment= SpringBootTest.WebEnvironment.DEFINED_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class PersonControllerV1CorsTest extends AbstractIntegrationTest {
     private static TokenDTO tokenDto;
@@ -57,12 +57,12 @@ class PersonControllerV1CorsTest extends AbstractIntegrationTest {
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .body(person)
                 .when()
-                    .post()
+                .post()
                 .then()
-                .	statusCode(201)
+                .statusCode(201)
                 .extract()
-                    .body()
-                    .asString();
+                .body()
+                .asString();
 
         PersonDTOV1 createdPerson = objectMapper.readValue(content, PersonDTOV1.class);
         person = createdPerson;
@@ -102,7 +102,7 @@ class PersonControllerV1CorsTest extends AbstractIntegrationTest {
                 .when()
                 .post()
                 .then()
-                .	statusCode(403)
+                .statusCode(403)
                 .extract()
                 .body()
                 .asString();
@@ -120,13 +120,14 @@ class PersonControllerV1CorsTest extends AbstractIntegrationTest {
                 .when()
                 .get("{id}")
                 .then()
-                .	statusCode(200)
+                .statusCode(200)
                 .extract()
                 .body()
                 .asString();
 
         PersonDTOV1 createdPerson = objectMapper.readValue(content, PersonDTOV1.class);
-        person = createdPerson;assertEquals(person.getProfileUrl(), createdPerson.getProfileUrl());
+        person = createdPerson;
+        assertEquals(person.getProfileUrl(), createdPerson.getProfileUrl());
         assertEquals(person.getPhotoUrl(), createdPerson.getPhotoUrl());
 
         assertNotNull(createdPerson.getId());
@@ -159,7 +160,7 @@ class PersonControllerV1CorsTest extends AbstractIntegrationTest {
                 .when()
                 .get("{id}")
                 .then()
-                .	statusCode(403)
+                .statusCode(403)
                 .extract()
                 .body()
                 .asString();
@@ -179,7 +180,7 @@ class PersonControllerV1CorsTest extends AbstractIntegrationTest {
                 .when()
                 .get()
                 .then()
-                .	statusCode(200)
+                .statusCode(200)
                 .extract()
                 .body()
                 .asString();
@@ -222,7 +223,7 @@ class PersonControllerV1CorsTest extends AbstractIntegrationTest {
                 .when()
                 .get()
                 .then()
-                .	statusCode(403)
+                .statusCode(403)
                 .extract()
                 .body()
                 .asString();
@@ -243,7 +244,7 @@ class PersonControllerV1CorsTest extends AbstractIntegrationTest {
                 .when()
                 .get("{id}")
                 .then()
-                .	statusCode(200)
+                .statusCode(200)
                 .extract()
                 .body()
                 .asString();
@@ -265,7 +266,7 @@ class PersonControllerV1CorsTest extends AbstractIntegrationTest {
                 .when()
                 .put()
                 .then()
-                .	statusCode(200) // Expected 200. Return 405
+                .statusCode(200) // Expected 200. Return 405
                 .extract()
                 .body()
                 .asString();
@@ -306,11 +307,12 @@ class PersonControllerV1CorsTest extends AbstractIntegrationTest {
                 .when()
                 .get("{id}")
                 .then()
-                .	statusCode(403)
+                .statusCode(403)
                 .extract()
                 .body()
                 .asString();
-https://pt.wikipedia.org/wiki/Wesley_Safad%C3%A3o
+        https:
+//pt.wikipedia.org/wiki/Wesley_Safad%C3%A3o
         assertEquals("Invalid CORS request", content);
     }
 
@@ -325,7 +327,7 @@ https://pt.wikipedia.org/wiki/Wesley_Safad%C3%A3o
                 .when()
                 .delete("{id}")
                 .then()
-                .	statusCode(204);
+                .statusCode(204);
     }
 
     @Test
@@ -339,6 +341,57 @@ https://pt.wikipedia.org/wiki/Wesley_Safad%C3%A3o
                 .when()
                 .delete("{id}")
                 .then()
-                .	statusCode(403);
+                .statusCode(403);
+    }
+
+    @Test
+    @Order(11)
+    void countTest() throws JsonProcessingException {
+        {
+            validOriginSpecification = Specification.getSpecification(
+                    "/api/v1/person/count",
+                    TestConfigs.ORIGIN_LOCAL_BACKEND,
+                    tokenDto.getAccessToken()
+            ).build();
+
+            var content = given(validOriginSpecification)
+                    .contentType(MediaType.APPLICATION_JSON_VALUE)
+                    .when()
+                    .get()
+                    .then()
+                    .statusCode(200)
+                    .extract()
+                    .body()
+                    .asString();
+
+            var count = Long.parseLong(content);
+
+            assertTrue(count > 0);
+            assertEquals(1011, count);
+        }
+    }
+
+    @Test
+    @Order(12)
+    void countTestWithWrongOrigin() throws JsonProcessingException {
+        {
+            wrongOriginSpecification = Specification.getSpecification(
+                    "/api/v1/person/count",
+                    TestConfigs.ORIGIN_NOT_ALLOWED,
+                    tokenDto.getAccessToken()
+            ).build();
+
+            var content = given(wrongOriginSpecification)
+                    .contentType(MediaType.APPLICATION_JSON_VALUE)
+                    .when()
+                    .get()
+                    .then()
+                    .statusCode(403)
+                    .extract()
+                    .body()
+                    .asString();
+
+            assertEquals("Invalid CORS request", content);
+        }
     }
 }

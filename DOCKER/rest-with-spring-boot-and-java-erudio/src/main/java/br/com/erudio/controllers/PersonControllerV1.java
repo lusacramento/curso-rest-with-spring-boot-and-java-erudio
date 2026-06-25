@@ -109,6 +109,12 @@ public class PersonControllerV1 implements PersonControllerV1Docs {
                 .body(file);
     }
 
+    @GetMapping(value = "count")
+    @Override
+    public Long count() {
+        return service.count();
+    }
+
     //    @CrossOrigin({"http://localhost:8080"}) local cors
     @PostMapping(
             consumes = {
