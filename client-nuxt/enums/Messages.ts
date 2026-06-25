@@ -5,4 +5,11 @@ export const enum Messages {
   SUCCESS_LOGIN_TEXT = "A partir de agora já está logado",
   SUCCESS_LOGOUT_TITLE = "Desconectado",
   SUCCESS_LOGOUT_TEXT = "Para voltar a acessar, faça login novamente",
+  ERROR_DIFFS_PASSWORDS_TITLE = "Senhas inválidas",
+  ERROR_DIFFS_PASSWORDS_TEXT = "As duas senhas tem que ser idênticas",
+  ALERT_TITLE = "Atenção",
+  ALERT_SOME_BLANK_FIELD_TEXT = "Todos os campos devem ser preenchidos",
+  ALERT_DUPLICATED_USER_TEXT = "Nome de Usuário já cadastrado.\nEscolha outro nome",
+  SUCCESS_REGISTERED_USER_TEXT = "Usuário Cadastrado com sucesso.\nFaça o login",
+  SUCCESS_TITLE = "Sucesso",
 }
