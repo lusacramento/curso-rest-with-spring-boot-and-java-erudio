@@ -1,6 +1,7 @@
 import { defineStore } from "pinia";
 import type { Credentials } from "~~/types/Credentials";
 import type { ResponseCredentials } from "~~/types/ResponseCredentials";
+import type { Dashboard } from "~~/types/Dashboard";
 
 import { Messages } from "~~/enums/Messages";
 import { useToast } from "~/composables/toast";
@@ -20,16 +21,57 @@ export const useMyUserStore = defineStore("myUserStore", {
       watch: true,
     });
 
+    const dashboard = {
+      numPerson: 0,
+      numBooks: 0,
+    } as Dashboard;
+
     return {
       credentials: credentialsCookie.value
         ? credentialsCookie
         : ref(defaultCredentials),
+      dashboard,
     };
   },
   actions: {
+    async fetchRegister(credentials: Credentials) {
+      try {
+        const response = await $fetch("/api/user/signup", {
+          method: "POST",
+          body: credentials,
+        });
+
+        return navigateTo({
+          path: "/entrar",
+          query: { username: credentials.username },
+        });
+      } catch (error: any) {
+        const toastService = useToast();
+        const errorMessage = error.data.statusMessage;
+        if (errorMessage.includes("Duplicate")) {
+          toastService.setToast({
+            headerText: Messages.ALERT_TITLE,
+            bodyText: Messages.ALERT_DUPLICATED_USER_TEXT,
+            schema: "error",
+          });
+
+          toastService.show();
+          return;
+        }
+
+        toastService.setToast({
+          headerText: Messages.ALERT_TITLE,
+          bodyText: Messages.ALERT_DUPLICATED_USER_TEXT,
+          schema: "error",
+        });
+
+        toastService.show();
+      }
+    },
+
     async fetchLogin(credentials: Credentials) {
       try {
-        const response = await $fetch<ResponseCredentials>("/api/user", {
+        const response = await $fetch<ResponseCredentials>("/api/user/signin", {
           method: "POST",
           body: credentials,
         });
@@ -71,6 +113,18 @@ export const useMyUserStore = defineStore("myUserStore", {
 
       await nextTick();
       return navigateTo("/entrar");
+    },
+
+    async fetchDashboardData() {
+      try {
+        const response = (await $fetch("/api/dashboard", {
+          method: "POST",
+          body: { accessToken: this.credentials.accessToken },
+        })) as Dashboard;
+
+        this.dashboard = { ...response };
+        console.log(response);
+      } catch (error) {}
     },
   },
 });

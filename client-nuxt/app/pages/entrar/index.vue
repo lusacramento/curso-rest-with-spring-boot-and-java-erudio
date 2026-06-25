@@ -9,7 +9,6 @@
         <NuxtLink to="/recuperar-senha">Esqueceu a senha?</NuxtLink>
       </b-div>
     </b-div>
-
   </Container>
 </template>
 
@@ -27,8 +26,10 @@ const toastService = useToast()
 
 
 onMounted(async () => {
-  if (useRoute().meta.show) {
-    await toastService.setToast({ headerText: Messages.SUCCESS_LOGOUT_TITLE, bodyText: Messages.SUCCESS_LOGOUT_TEXT, schema: 'alert' })
+  const toast = useRoute().meta.toast
+  if (toast) {
+
+    await toastService.setToast(toast)
     toastService.show()
   }
 })

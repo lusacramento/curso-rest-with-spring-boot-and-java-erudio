@@ -22,6 +22,12 @@
 const username = ref('');
 const password = ref('');
 
+const query = useRoute().query
+
+onMounted(() => {
+  if (query) username.value = query.username
+})
+
 async function handleSubmit() {
 
   const credentials = {
