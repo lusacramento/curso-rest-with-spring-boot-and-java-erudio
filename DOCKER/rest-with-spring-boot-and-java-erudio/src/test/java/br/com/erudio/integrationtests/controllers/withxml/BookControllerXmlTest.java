@@ -17,6 +17,7 @@ import org.junit.jupiter.api.*;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import static io.restassured.RestAssured.given;
@@ -29,6 +30,8 @@ class BookControllerXmlTest extends AbstractIntegrationTest {
 
     private static RequestSpecification specification;
     private static ObjectMapper objectMapper;
+
+
     private static BookDTO book;
 
     @BeforeAll
@@ -36,6 +39,8 @@ class BookControllerXmlTest extends AbstractIntegrationTest {
         tokenDto = new TokenDTO();
 
         objectMapper = new XmlMapper();
+        objectMapper.registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule());
+        objectMapper.disable(com.fasterxml.jackson.databind.SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
         objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 
         book = new BookDTO();
@@ -54,7 +59,7 @@ class BookControllerXmlTest extends AbstractIntegrationTest {
         var content = given(specification)
                 .contentType(MediaType.APPLICATION_XML_VALUE)
                 .accept(MediaType.APPLICATION_XML_VALUE)
-                .body(book)
+                .body(objectMapper.writeValueAsString(book))
                 .when()
                     .post()
                 .then()
@@ -129,14 +134,14 @@ class BookControllerXmlTest extends AbstractIntegrationTest {
 
 //        SET USER
         bookToBeAltered.setAuthor(" Cullen Bunn ");
-        bookToBeAltered.setLaunchDate("2023-11-29 13:50:05.878000");
+        bookToBeAltered.setLaunchDate(LocalDate.of(2023, 11, 29));
         bookToBeAltered.setPrice(19.9);
         bookToBeAltered.setTitle("Cyberpunk 2077: trauma team");
 
         var contentOfUpdate = given(specification)
                 .contentType(MediaType.APPLICATION_XML_VALUE)
                 .accept(MediaType.APPLICATION_XML_VALUE)
-                .body(bookToBeAltered)
+                .body(objectMapper.writeValueAsString(bookToBeAltered))
                 .when()
                 .put()
                 .then()
@@ -202,7 +207,7 @@ class BookControllerXmlTest extends AbstractIntegrationTest {
         assertTrue(bookOne.getId() > 0);
 
         assertEquals("Craig Larman", bookOne.getAuthor());
-        assertEquals("2018-08-14 00:00:00", bookOne.getLaunchDate());
+        assertEquals(LocalDate.of(2018, 8, 14), bookOne.getLaunchDate());
         assertEquals(72.89, bookOne.getPrice());
         assertEquals("Agile and Iterative Development: A Manager’s Guide", bookOne.getTitle());
 
@@ -212,7 +217,7 @@ class BookControllerXmlTest extends AbstractIntegrationTest {
         assertTrue(bookFour.getId() > 0);
 
         assertEquals("Craig Larman", bookFour.getAuthor());
-        assertEquals("2015-11-15 00:00:00", bookFour.getLaunchDate());
+        assertEquals(LocalDate.of(2015, 11, 15), bookFour.getLaunchDate());
         assertEquals(144.98, bookFour.getPrice());
         assertEquals("Agile and Iterative Development: A Manager’s Guide", bookFour.getTitle());
     }

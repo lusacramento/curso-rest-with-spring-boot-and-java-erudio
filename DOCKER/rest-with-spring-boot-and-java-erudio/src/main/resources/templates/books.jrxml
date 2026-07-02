@@ -28,7 +28,7 @@ WHERE pb.person_id = $P{PERSON_ID}]]></query>
 		<property name="com.jaspersoft.studio.field.label" value="author"/>
 		<property name="com.jaspersoft.studio.field.tree.path" value="books"/>
 	</field>
-	<field name="launchDate" class="java.util.Date">
+	<field name="launchDate" class="java.time.LocalDate">
 		<property name="com.jaspersoft.studio.field.name" value="launch_date"/>
 		<property name="com.jaspersoft.studio.field.label" value="launch_date"/>
 		<property name="com.jaspersoft.studio.field.tree.path" value="books"/>
@@ -86,7 +86,7 @@ WHERE pb.person_id = $P{PERSON_ID}]]></query>
 				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="a38fb018-e731-4c3c-9e50-ee71c71fb4e7"/>
 			</element>
 			<element kind="textField" uuid="221dc18a-1e95-404d-8b14-6826fcaf65eb" key="" x="420" y="0" width="80" height="30" forecolor="#141212" hTextAlign="Center" vTextAlign="Middle" style="zebra-strip">
-				<expression><![CDATA[new java.text.SimpleDateFormat("dd/MM/yyyy").format($F{launchDate})]]></expression>
+				<expression><![CDATA[java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy").format($F{launchDate})]]></expression>
 				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="4bc8512d-7b05-4d4e-8f58-351e069aa562"/>
 			</element>
 		</band>

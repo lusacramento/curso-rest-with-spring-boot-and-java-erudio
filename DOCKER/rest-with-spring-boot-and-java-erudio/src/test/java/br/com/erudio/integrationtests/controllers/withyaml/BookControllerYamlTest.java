@@ -15,6 +15,7 @@ import org.junit.jupiter.api.*;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import static io.restassured.RestAssured.given;
@@ -123,7 +124,7 @@ class BookControllerYamlTest extends AbstractIntegrationTest {
 //        SET USER
         bookToBeAltered.setId(foundPerson.getId());
         bookToBeAltered.setAuthor("Claudio");
-        bookToBeAltered.setLaunchDate("2025-11-29 13:50:05.878000");
+        bookToBeAltered.setLaunchDate(LocalDate.of(2025, 11, 29));
         bookToBeAltered.setPrice(33.0);
         bookToBeAltered.setTitle("Male");
 
@@ -194,7 +195,7 @@ class BookControllerYamlTest extends AbstractIntegrationTest {
         assertTrue(bookOne.getId() > 0);
 
         assertEquals("Craig Larman", bookOne.getAuthor());
-        assertEquals("2018-08-14 00:00:00", bookOne.getLaunchDate());
+        assertEquals(LocalDate.of(2018, 8, 14), bookOne.getLaunchDate());
         assertEquals(72.89, bookOne.getPrice());
         assertEquals("Agile and Iterative Development: A Manager’s Guide", bookOne.getTitle());
 
@@ -204,7 +205,7 @@ class BookControllerYamlTest extends AbstractIntegrationTest {
         assertTrue(bookFour.getId() > 0);
 
         assertEquals("Craig Larman", bookFour.getAuthor());
-        assertEquals("1998-12-05 00:00:00", bookFour.getLaunchDate());
+        assertEquals(LocalDate.of(1998, 12, 5), bookFour.getLaunchDate());
         assertEquals(43.82, bookFour.getPrice());
         assertEquals("Agile and Iterative Development: A Manager’s Guide", bookFour.getTitle());
     }
