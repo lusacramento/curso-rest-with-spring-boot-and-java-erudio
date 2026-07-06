@@ -1,7 +1,6 @@
 import { defineStore } from "pinia";
 import type { Credentials } from "~~/types/Credentials";
 import type { ResponseCredentials } from "~~/types/ResponseCredentials";
-import type { Dashboard } from "~~/types/Dashboard";
 
 import { Messages } from "~~/enums/Messages";
 import { useToast } from "~/composables/toast";
@@ -21,22 +20,16 @@ export const useMyUserStore = defineStore("myUserStore", {
       watch: true,
     });
 
-    const dashboard = {
-      numPerson: 0,
-      numBooks: 0,
-    } as Dashboard;
-
     return {
       credentials: credentialsCookie.value
         ? credentialsCookie
         : ref(defaultCredentials),
-      dashboard,
     };
   },
   actions: {
     async fetchRegister(credentials: Credentials) {
       try {
-        const response = await $fetch("/api/user/signup", {
+        await $fetch(useRoutesApi().user.register, {
           method: "POST",
           body: credentials,
         });
@@ -71,10 +64,13 @@ export const useMyUserStore = defineStore("myUserStore", {
 
     async fetchLogin(credentials: Credentials) {
       try {
-        const response = await $fetch<ResponseCredentials>("/api/user/signin", {
-          method: "POST",
-          body: credentials,
-        });
+        const response = await $fetch<ResponseCredentials>(
+          useRoutesApi().user.login,
+          {
+            method: "POST",
+            body: credentials,
+          },
+        );
 
         this.login(response);
 
@@ -113,18 +109,6 @@ export const useMyUserStore = defineStore("myUserStore", {
 
       await nextTick();
       return navigateTo("/entrar");
-    },
-
-    async fetchDashboardData() {
-      try {
-        const response = (await $fetch("/api/dashboard", {
-          method: "POST",
-          body: { accessToken: this.credentials.accessToken },
-        })) as Dashboard;
-
-        this.dashboard = { ...response };
-        console.log(response);
-      } catch (error) {}
     },
   },
 });
