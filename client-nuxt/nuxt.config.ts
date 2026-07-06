@@ -15,6 +15,11 @@ export default defineNuxtConfig({
     public: {
     apiBaseUrl: "",
   },
+  },
+
+  app: {
+    pageTransition: { name: "page", mode: "out-in" },
+  },
 
   css: ["bootstrap/dist/css/bootstrap.min.css"],
   modules: ["usebootstrap", "@pinia/nuxt", "@nuxtjs/google-fonts"],
