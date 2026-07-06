@@ -19,7 +19,7 @@ definePageMeta({
   meta: [
     { name: 'description', content: 'Página de login' }
   ],
-  middleware: ['redirect-to-dashboard-if-is-authenticated']
+  middleware: ['guest']
 })
 
 const toastService = useToast()

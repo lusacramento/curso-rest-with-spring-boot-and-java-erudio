@@ -16,7 +16,7 @@ definePageMeta({
     { name: 'description', content: 'Página de cadastro do usuário' }
   ],
 
-  middleware: ['redirect-to-dashboard-if-is-authenticated']
+  middleware: ['guest']
 })
 useSettings().setTitle('CADASTRAR')
 

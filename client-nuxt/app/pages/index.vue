@@ -11,7 +11,7 @@ definePageMeta({
     { name: 'description', content: 'Página inicial do sistema' }
   ],
 
-  middleware: ['redirect-to-dashboard-if-is-authenticated']
+  middleware: ['guest']
 })
 
 useSettings().setTitle('PÁGINA INICIAL')
