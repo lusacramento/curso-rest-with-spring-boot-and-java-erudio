@@ -1,17 +1,15 @@
-  <template>
-    <b-div flex margin="4" justify-content="center">
-
-      <h1 padding="2" level="1" flex text-alignment="center"> {{ getTitle }}</h1>
-
-    </b-div>
-  </template>
+<template>
+  <b-div flex margin="4" justify-content="center">
+    <h1 padding="2" level="1" flex text-alignment="center">
+      {{ currentTitle }}
+    </h1>
+  </b-div>
+</template>
 
 <script lang="ts" setup>
-import { useSettings } from '~/composables/settings'
-const { getTitle } = useSettings()
+const route = useRoute()
 
-onMounted(() => {
-  // title.value = getTitle()
+const currentTitle = computed(() => {
+  return route.meta.pageTitle || 'Meu App'
 })
-
 </script>
