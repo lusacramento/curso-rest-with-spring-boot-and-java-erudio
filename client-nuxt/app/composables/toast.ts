@@ -2,8 +2,8 @@
 import { type Toast } from "~~/types/Toast";
 
 const defaultToast: Toast = {
-  headerText: "",
-  bodyText: "",
+  title: "",
+  content: "",
   schema: "default",
   text: "white",
   backgroundColor: "primary",
