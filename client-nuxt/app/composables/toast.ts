@@ -18,7 +18,7 @@ let timer: NodeJS.Timeout | null = null;
 let interval: NodeJS.Timeout | null = null;
 
 export const useToast = () => {
-  function setToast(newSettings: Partial<Toast>) {
+  function set(newSettings: Partial<Toast>) {
     toast.value = { ...toast.value, ...newSettings };
     changeSchema(newSettings.schema || "default");
   }
@@ -70,5 +70,12 @@ export const useToast = () => {
     if (interval) clearInterval(interval);
   }
 
-  return { toast, setToast, countdown, closeToast, clearActiveTimers, show };
+  return {
+    toast,
+    set,
+    countdown,
+    closeToast,
+    clearActiveTimers,
+    show,
+  };
 };
