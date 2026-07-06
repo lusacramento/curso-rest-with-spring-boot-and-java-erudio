@@ -1,7 +1,7 @@
 export interface ResponseCredentials {
-    user: string,
-    authenticated: boolean,
-    expiration: Date | null,
-    accessToken: string,
-    refreshToken: string
+  username: string;
+  authenticated: boolean;
+  expiration: Date | null;
+  accessToken: string;
+  refreshToken: string;
 }
