@@ -7,8 +7,8 @@ export default defineNuxtRouteMiddleware((to, from) => {
 
   if (from.path === "/dashboard") {
     const successLogoutMessage = {
-      headerText: Messages.SUCCESS_LOGOUT_TITLE,
-      bodyText: Messages.SUCCESS_LOGOUT_TEXT,
+      title: Messages.ALERT,
+      content: Messages.SUCCESS_LOGOUT,
       schema: "alert",
     };
     to.meta.toast = { ...successLogoutMessage };
@@ -16,8 +16,8 @@ export default defineNuxtRouteMiddleware((to, from) => {
 
   if (from.path === "/cadastrar" && to.query.username) {
     const successRegisterMessage = {
-      headerText: Messages.SUCCESS_TITLE,
-      bodyText: Messages.SUCCESS_REGISTERED_USER_TEXT,
+      title: Messages.SUCCESS,
+      content: Messages.SUCCESS_REGISTERED_USER,
       schema: "success",
     };
     to.meta.toast = { ...successRegisterMessage };
