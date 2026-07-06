@@ -12,13 +12,15 @@
 <script lang="ts" setup>
 definePageMeta({
   title: 'Cadastrar',
+  pageTitle: 'CADASTRAR',
+
   meta: [
     { name: 'description', content: 'Página de cadastro do usuário' }
   ],
 
   middleware: ['guest']
 })
-useSettings().setTitle('CADASTRAR')
 
-
+const title = useState<string>('pageTitle', () => 'CADASTRAR')
+title.value = 'CADASTRAR'
 </script>

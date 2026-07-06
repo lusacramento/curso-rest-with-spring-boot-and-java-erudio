@@ -41,14 +41,14 @@ async function handleSubmit() {
         !password.value ||
         !repeatPassword.value
     ) {
-        await useToast().setToast({ title: Messages.ALERT, content: Messages.ALERT_SOME_BLANK_FIELD, schema: 'alert' })
+        await useToast().set({ title: Messages.ALERT, content: Messages.ALERT_SOME_BLANK_FIELD, schema: 'alert' })
         useToast().show()
 
         return
     }
 
     if (password.value !== repeatPassword.value) {
-        await useToast().setToast({ title: Messages.ERROR, content: Messages.ERROR_DIFFS_PASSWORDS, schema: 'error' })
+        await useToast().set({ title: Messages.ERROR, content: Messages.ERROR_DIFFS_PASSWORDS, schema: 'error' })
         useToast().show()
 
         return

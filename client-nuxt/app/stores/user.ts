@@ -7,7 +7,7 @@ import { useToast } from "~/composables/toast";
 
 const defaultCredentials: ResponseCredentials = {
   user: "",
-  authenticated: false, // Nota: Garanta que o nome coincida com o seu type (ex: isAuthenticated ou authenticated)
+  authenticated: false,
   expiration: null,
   accessToken: "",
   refreshToken: "",
@@ -21,51 +21,51 @@ export const useMyUserStore = defineStore("myUserStore", {
     });
 
     return {
-      credentials: credentialsCookie.value
-        ? credentialsCookie
-        : ref(defaultCredentials),
+      credentials: credentialsCookie.value || defaultCredentials,
     };
   },
   actions: {
     async fetchRegister(credentials: Credentials) {
       try {
-        await $fetch(useRoutesApi().user.register, {
+        const apiRoutes = useRoutesApi();
+
+        await $fetch(apiRoutes.user.register, {
           method: "POST",
           body: credentials,
         });
 
-        return navigateTo({
+        const router = useRouter();
+        return router.push({
           path: "/entrar",
           query: { username: credentials.username },
         });
       } catch (error: any) {
-        const toastService = useToast();
-        const errorMessage = error.data.statusMessage;
-        if (errorMessage.includes("Duplicate")) {
-          toastService.setToast({
-            title: Messages.ALERT,
-            content: Messages.ALERT_DUPLICATED_USER,
-            schema: "error",
-          });
-
-          toastService.show();
-          return;
-        }
-
-        toastService.setToast({
-          title: Messages.ALERT,
-          content: Messages.ALERT_DUPLICATED_USER,
-          schema: "error",
-        });
-
-        toastService.show();
+        // const toastService = useToast();
+        // const errorMessage = error?.data?.statusMessage || "";
+        // if (errorMessage.includes("Duplicate")) {
+        //   toastService.set({
+        //     title: Messages.ALERT,
+        //     content: Messages.ALERT_DUPLICATED_USER,
+        //     schema: "error",
+        //   });
+        //   toastService.show();
+        //   return;
+        // }
+        // toastService.set({
+        //   title: Messages.ALERT,
+        //   content: Messages.ALERT_DUPLICATED_USER,
+        //   schema: "error",
+        // });
+        // toastService.show();
       }
     },
 
     async fetchLogin(credentials: Credentials) {
       try {
+        const apiRoutes = useRoutesApi();
+
         const response = await $fetch<ResponseCredentials>(
-          useRoutesApi().user.login,
+          apiRoutes.user.login,
           {
             method: "POST",
             body: credentials,
@@ -77,15 +77,16 @@ export const useMyUserStore = defineStore("myUserStore", {
         const cookie = useCookie<ResponseCredentials>("credentials");
         cookie.value = { ...response };
 
-        return navigateTo("/dashboard");
+        const router = useRouter();
+        return router.push("/dashboard");
       } catch (err: any) {
-        const toastService = useToast();
-        toastService.setToast({
-          title: Messages.ERROR,
-          content: Messages.BAD_CREDENTIALS,
-          schema: "error",
-        });
-        toastService.show();
+        // const toastService = useToast();
+        // toastService.set({
+        //   title: Messages.ERROR,
+        //   content: Messages.BAD_CREDENTIALS,
+        //   schema: "error",
+        // });
+        // toastService.show();
       }
     },
 
@@ -108,7 +109,8 @@ export const useMyUserStore = defineStore("myUserStore", {
       cookie.value = null;
 
       await nextTick();
-      return navigateTo("/entrar");
+      const router = useRouter();
+      return router.push("/entrar");
     },
   },
 });

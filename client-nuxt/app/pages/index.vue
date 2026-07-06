@@ -7,12 +7,16 @@
 <script lang="ts" setup>
 definePageMeta({
   title: 'Home',
+  pageTitle: 'PÁGINA INICIAL',
+
   meta: [
     { name: 'description', content: 'Página inicial do sistema' }
   ],
 
-  middleware: ['guest']
+  middleware: ['guest'],
 })
 
-useSettings().setTitle('PÁGINA INICIAL')
+const title = useState<string>('pageTitle', () => 'PÁGINA INICIAL')
+title.value = 'PÁGINA INICIAL'
+
 </script>
