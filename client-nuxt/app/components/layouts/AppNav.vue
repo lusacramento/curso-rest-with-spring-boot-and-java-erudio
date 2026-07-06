@@ -28,7 +28,7 @@
             </NavLink>
           </NavItem>
           <NavItem>
-            <NavLink v-if="credentials.authenticated" @click="logout()" to="#">
+            <NavLink v-if="credentials.authenticated" class="nav-link custom-logout-link" @click.prevent="handleLogout">
               Sair
             </NavLink>
           </NavItem>
@@ -41,4 +41,15 @@
 <script setup lang="ts">
 const { credentials } = storeToRefs(useMyUserStore())
 const { logout } = useMyUserStore();
+
+async function handleLogout() {
+  await logout();
+}
 </script>
+<style scoped>
+.custom-logout-link {
+  cursor: pointer;
+  user-select: none;
+  display: block;
+}
+</style>
