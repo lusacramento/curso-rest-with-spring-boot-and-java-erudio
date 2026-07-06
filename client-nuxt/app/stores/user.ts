@@ -43,8 +43,8 @@ export const useMyUserStore = defineStore("myUserStore", {
         const errorMessage = error.data.statusMessage;
         if (errorMessage.includes("Duplicate")) {
           toastService.setToast({
-            headerText: Messages.ALERT_TITLE,
-            bodyText: Messages.ALERT_DUPLICATED_USER_TEXT,
+            title: Messages.ALERT,
+            content: Messages.ALERT_DUPLICATED_USER,
             schema: "error",
           });
 
@@ -53,8 +53,8 @@ export const useMyUserStore = defineStore("myUserStore", {
         }
 
         toastService.setToast({
-          headerText: Messages.ALERT_TITLE,
-          bodyText: Messages.ALERT_DUPLICATED_USER_TEXT,
+          title: Messages.ALERT,
+          content: Messages.ALERT_DUPLICATED_USER,
           schema: "error",
         });
 
@@ -81,8 +81,8 @@ export const useMyUserStore = defineStore("myUserStore", {
       } catch (err: any) {
         const toastService = useToast();
         toastService.setToast({
-          headerText: Messages.BAD_CREDENTIALS_TITLE,
-          bodyText: Messages.BAD_CREDENTIALS_TEXT,
+          title: Messages.ERROR,
+          content: Messages.BAD_CREDENTIALS,
           schema: "error",
         });
         toastService.show();
