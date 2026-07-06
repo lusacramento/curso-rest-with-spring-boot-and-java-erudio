@@ -1,8 +1,8 @@
 <template>
-    <div>
+    <div id="app">
         <NuxtLayout>
             <NuxtPage />
         </NuxtLayout>
-        <LayoutsAppToaster id="toast-global" />
+        <BaseAppToaster id="toast-global" />
     </div>
 </template>
