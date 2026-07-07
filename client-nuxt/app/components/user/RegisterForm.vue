@@ -34,6 +34,12 @@ const fullname = ref('');
 const password = ref('');
 const repeatPassword = ref('');
 
+const { fetchRegister } = useMyUserStore()
+const router = useRouter()
+
+const { set, show } = useToast()
+
+
 async function handleSubmit() {
     if (
         !username.value ||
@@ -41,15 +47,15 @@ async function handleSubmit() {
         !password.value ||
         !repeatPassword.value
     ) {
-        await useToast().set({ title: Messages.ALERT, content: Messages.ALERT_SOME_BLANK_FIELD, schema: 'alert' })
-        useToast().show()
+        await set({ title: Messages.ALERT, content: Messages.ALERT_SOME_BLANK_FIELD, schema: 'alert' })
+        show()
 
         return
     }
 
     if (password.value !== repeatPassword.value) {
-        await useToast().set({ title: Messages.ERROR, content: Messages.ERROR_DIFFS_PASSWORDS, schema: 'error' })
-        useToast().show()
+        await set({ title: Messages.ERROR, content: Messages.ERROR_DIFFS_PASSWORDS, schema: 'error' })
+        show()
 
         return
     }
@@ -58,10 +64,41 @@ async function handleSubmit() {
         username: username.value,
         password: password.value,
         fullname: fullname.value
-
     };
 
-    const userStore = useMyUserStore();
-    await userStore.fetchRegister(credentials);
+    try {
+        const response = await fetchRegister(credentials);
+        if (response) {
+            await set({
+                title: Messages.ALERT,
+                content: Messages.ALERT_REGISTERED_USER,
+                schema: 'alert'
+            })
+
+            router.push({
+                path: "/entrar",
+                query: { username: credentials.username },
+            });
+        }
+
+
+    } catch (error) {
+        const errorMessage = error.message || "";
+        if (errorMessage.includes("Duplicate")) {
+            set({
+                title: Messages.ERROR,
+                content: Messages.ALERT_DUPLICATED_USER,
+                schema: "error",
+            });
+            show();
+            return;
+        }
+        set({
+            title: Messages.ERROR,
+            content: Messages.ERROR_SERVER,
+            schema: "error",
+        });
+        show();
+    }
 }
 </script>

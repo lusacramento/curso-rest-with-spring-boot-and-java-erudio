@@ -39,11 +39,19 @@
 </template>
 
 <script setup lang="ts">
+import { Messages } from '~~/enums/Messages';
+
 const { credentials } = storeToRefs(useMyUserStore())
 const { logout } = useMyUserStore();
+const { set } = useToast()
+const { push } = useRouter();
 
 async function handleLogout() {
-  await logout();
+  const response = await logout();
+  if (response) {
+    set({ title: Messages.SUCCESS, content: Messages.SUCCESS_LOGOUT, schema: 'success' })
+    return push("/entrar");
+  }
 }
 </script>
 <style scoped>

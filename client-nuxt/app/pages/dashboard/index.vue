@@ -15,6 +15,9 @@ definePageMeta({
 
   middleware: ['auth'],
 })
-</script>
 
-<style></style>
+const { toast, show } = useToast()
+onMounted(() => {
+  if (toast.value.content && !toast.value.show) show()
+})
+</script>

@@ -22,4 +22,10 @@ definePageMeta({
   ],
   middleware: ['guest']
 })
+
+const { toast, show } = useToast()
+
+onMounted(() => {
+  if (toast.value.content && !toast.value.show) show()
+})
 </script>

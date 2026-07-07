@@ -19,14 +19,19 @@
 </template>
 
 <script setup>
+import { Messages } from '~~/enums/Messages';
+
 const username = ref('');
 const password = ref('');
 
-const query = useRoute().query
-
-onMounted(() => {
-  if (query) username.value = query.username
+onBeforeMount(() => {
+  username.value = useRoute().query.username
 })
+
+const { fetchLogin } = useMyUserStore();
+const { push } = useRouter()
+
+const { set, show } = useToast()
 
 async function handleSubmit() {
 
@@ -35,7 +40,23 @@ async function handleSubmit() {
     password: password.value
   };
 
-  const userStore = useMyUserStore();
-  await userStore.fetchLogin(credentials);
+  try {
+    const response = await fetchLogin(credentials);
+    if (response) {
+      await set({
+        title: Messages.SUCCESS,
+        content: Messages.SUCCESS_LOGIN,
+        schema: 'success'
+      })
+      push("/dashboard");
+    }
+  } catch (error) {
+    set({
+      title: Messages.ERROR,
+      content: Messages.BAD_CREDENTIALS,
+      schema: "error",
+    });
+    show();
+  }
 }
 </script>

@@ -31,29 +31,10 @@ export const useMyUserStore = defineStore("myUserStore", {
           body: credentials,
         });
 
-        const router = useRouter();
-        return router.push({
-          path: "/entrar",
-          query: { username: credentials.username },
-        });
+        return "ok";
       } catch (error: any) {
-        // const toastService = useToast();
-        // const errorMessage = error?.data?.statusMessage || "";
-        // if (errorMessage.includes("Duplicate")) {
-        //   toastService.set({
-        //     title: Messages.ALERT,
-        //     content: Messages.ALERT_DUPLICATED_USER,
-        //     schema: "error",
-        //   });
-        //   toastService.show();
-        //   return;
-        // }
-        // toastService.set({
-        //   title: Messages.ALERT,
-        //   content: Messages.ALERT_DUPLICATED_USER,
-        //   schema: "error",
-        // });
-        // toastService.show();
+        const errorMessage = error?.data.message || "";
+        throw new Error(errorMessage);
       }
     },
 
@@ -75,8 +56,9 @@ export const useMyUserStore = defineStore("myUserStore", {
         cookie.value = { ...response };
 
         return "ok";
-      } catch (err: any) {
-        throw new Error(err);
+      } catch (error: any) {
+        console.log(error);
+        throw new Error(error);
       }
     },
 
@@ -98,9 +80,7 @@ export const useMyUserStore = defineStore("myUserStore", {
       const cookie = useCookie("credentials");
       cookie.value = null;
 
-      await nextTick();
-      const router = useRouter();
-      return router.push("/entrar");
+      return "ok";
     },
   },
 });
