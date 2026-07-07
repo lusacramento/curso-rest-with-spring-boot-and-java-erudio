@@ -5,7 +5,12 @@ export const useRoutesApi = () => {
     login: `${baseUrl}/auth/signin`,
     register: `${baseUrl}/auth/createUser`,
   };
+
+  const people = {
+    count: `${baseUrl}/api/v1/person/count`,
+  };
   return {
     user,
+    people,
   };
 };

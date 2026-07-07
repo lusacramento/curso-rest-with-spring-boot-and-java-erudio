@@ -82,5 +82,9 @@ export const useMyUserStore = defineStore("myUserStore", {
 
       return "ok";
     },
+
+    getTokenWithBearer() {
+      return `Bearer ${this.credentials.accessToken}`;
+    },
   },
 });
