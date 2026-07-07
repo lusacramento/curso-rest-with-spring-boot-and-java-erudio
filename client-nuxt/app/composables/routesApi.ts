@@ -9,8 +9,13 @@ export const useRoutesApi = () => {
   const people = {
     count: `${baseUrl}/api/v1/person/count`,
   };
+
+  const books = {
+    count: `${baseUrl}/api/book/count`,
+  };
   return {
     user,
     people,
+    books,
   };
 };

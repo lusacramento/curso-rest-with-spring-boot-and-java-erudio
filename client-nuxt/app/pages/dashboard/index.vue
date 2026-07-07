@@ -1,6 +1,6 @@
 <template>
   <div>
-    <TemplatesAppCounter :num-people="numPeople" />
+    <TemplatesAppCounter :num-people="numPeople" :num-books="numBooks" />
   </div>
 </template>
 
@@ -16,15 +16,23 @@ definePageMeta({
   middleware: ['auth'],
 })
 
+const { getCount: getCountPeople } = useMyPeopleStore()
+const { getCount: getCountBooks } = useMyBooksStore()
+
+
+await useAsyncData('dashboard-counters', async () => {
+  await Promise.all([
+    getCountPeople(),
+    getCountBooks()
+  ])
+  return true
+})
+
+const { numPeople } = storeToRefs(useMyPeopleStore())
+const { numBooks } = storeToRefs(useMyBooksStore())
+
 const { toast, show } = useToast()
 onMounted(() => {
   if (toast.value.content && !toast.value.show) show()
-})
-const { getCount } = useMyPeopleStore()
-const { numPeople } = storeToRefs(useMyPeopleStore())
-
-await useAsyncData('people-count', async () => {
-  await getCount()
-  return true
 })
 </script>
