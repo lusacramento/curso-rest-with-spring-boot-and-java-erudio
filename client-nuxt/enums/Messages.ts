@@ -2,13 +2,12 @@ export const enum Messages {
   // Success messages
   SUCCESS = "Sucesso",
   SUCCESS_LOGOUT = "Para voltar a acessar, faça login novamente",
-  SUCCESS_REGISTERED_USER = "Usuário Cadastrado com sucesso.\nFaça o login",
-  SUCCESS_LOGIN_TEXT = "A partir de agora já está logado",
-  SUCCESS_LOGOUT_TITLE = "Desconectado",
+  SUCCESS_LOGIN = "A partir de agora já está logado",
   SUCCESS_TITLE = "Sucesso",
 
   // Alert messages
   ALERT = "Atenção",
+  ALERT_REGISTERED_USER = "Usuário Cadastrado com sucesso.\nFaça o login",
   ALERT_DUPLICATED_USER = "Nome de Usuário já cadastrado.\nEscolha outro nome",
   ALERT_SOME_BLANK_FIELD = "Todos os campos devem ser preenchidos",
 
@@ -16,4 +15,5 @@ export const enum Messages {
   ERROR = "Erro",
   BAD_CREDENTIALS = "Por favor, verifique seu nome de usuário e senha",
   ERROR_DIFFS_PASSWORDS = "As duas senhas tem que ser idênticas",
+  ERROR_SERVER = "Houve um erro no servidor",
 }
