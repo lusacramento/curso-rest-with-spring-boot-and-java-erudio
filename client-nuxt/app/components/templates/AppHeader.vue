@@ -1,6 +1,6 @@
 <template>
-  <LayoutsAppNav />
-  <LayoutsAppTitle />
+  <TemplatesAppNav />
+  <TemplatesAppTitle />
 </template>
 
 <script setup lang="ts">

@@ -1,7 +1,7 @@
 <template>
   <div>
-    <LayoutsAppHeader />
+    <TemplatesAppHeader />
     <slot />
-    <LayoutsAppFooter />
+    <TemplatesAppFooter />
   </div>
 </template>
