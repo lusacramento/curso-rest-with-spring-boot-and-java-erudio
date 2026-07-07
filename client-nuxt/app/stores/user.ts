@@ -2,11 +2,8 @@ import { defineStore } from "pinia";
 import type { Credentials } from "~~/types/Credentials";
 import type { ResponseCredentials } from "~~/types/ResponseCredentials";
 
-import { Messages } from "~~/enums/Messages";
-import { useToast } from "~/composables/toast";
-
 const defaultCredentials: ResponseCredentials = {
-  user: "",
+  username: "",
   authenticated: false,
   expiration: null,
   accessToken: "",
@@ -72,26 +69,19 @@ export const useMyUserStore = defineStore("myUserStore", {
           },
         );
 
-        this.login(response);
+        await this.login(response);
 
         const cookie = useCookie<ResponseCredentials>("credentials");
         cookie.value = { ...response };
 
-        const router = useRouter();
-        return router.push("/dashboard");
+        return "ok";
       } catch (err: any) {
-        // const toastService = useToast();
-        // toastService.set({
-        //   title: Messages.ERROR,
-        //   content: Messages.BAD_CREDENTIALS,
-        //   schema: "error",
-        // });
-        // toastService.show();
+        throw new Error(err);
       }
     },
 
     login(response: ResponseCredentials) {
-      this.credentials.user = response.user;
+      this.credentials.username = response.username;
       this.credentials.authenticated = response.authenticated;
       this.credentials.expiration = response.expiration;
       this.credentials.accessToken = response.accessToken;
@@ -99,7 +89,7 @@ export const useMyUserStore = defineStore("myUserStore", {
     },
 
     async logout() {
-      this.credentials.user = "";
+      this.credentials.username = "";
       this.credentials.authenticated = false;
       this.credentials.expiration = null;
       this.credentials.accessToken = "";

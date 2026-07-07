@@ -1,4 +1,3 @@
-// composables/toast.ts
 import { type Toast } from "~~/types/Toast";
 
 const defaultToast: Toast = {
@@ -10,14 +9,13 @@ const defaultToast: Toast = {
   show: false,
 };
 
-// Estado global reativo único
-const toast = ref<Toast>({ ...defaultToast });
-const countdown = ref(4);
-
 let timer: NodeJS.Timeout | null = null;
 let interval: NodeJS.Timeout | null = null;
 
 export const useToast = () => {
+  const toast = useState<Toast>("toast_state", () => ({ ...defaultToast }));
+  const countdown = useState<number>("toast_countdown", () => 4);
+
   function set(newSettings: Partial<Toast>) {
     toast.value = { ...toast.value, ...newSettings };
     changeSchema(newSettings.schema || "default");
@@ -45,6 +43,8 @@ export const useToast = () => {
   }
 
   function show() {
+    if (import.meta.server) return;
+
     clearActiveTimers();
     countdown.value = 4;
     toast.value.show = true;
@@ -61,13 +61,18 @@ export const useToast = () => {
   }
 
   function closeToast() {
-    toast.value.show = false;
     clearActiveTimers();
+    resetToastState();
   }
 
   function clearActiveTimers() {
     if (timer) clearTimeout(timer);
     if (interval) clearInterval(interval);
+  }
+
+  function resetToastState() {
+    toast.value = { ...defaultToast };
+    countdown.value = 4;
   }
 
   return {
