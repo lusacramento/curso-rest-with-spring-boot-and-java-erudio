@@ -6,6 +6,7 @@ export const enum Messages {
   SUCCESS_DELETED = "Dado apagado com sucesso!",
   SUCCESS_ALTERED = "Dados alterados com sucesso",
   SUCCESS_CREATED = "Dados cadastrados com sucesso",
+  SUCCESS_DISABLED_PERSON = "Pessoa desabilitada com sucesso",
 
   // Alert messages
   ALERT = "Atenção",
