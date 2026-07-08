@@ -1,5 +1,6 @@
-import type { Data } from "./../../types/Data";
 import { defineStore } from "pinia";
+import type { Data } from "./../../types/Data";
+import type { LinkProps } from "~~/types/LinkProps";
 
 export const useMyPeopleStore = defineStore("myPeopleStore", {
   state: () => ({
@@ -40,5 +41,32 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
       }
     },
 
+    update() {},
+
+    async remove(id: number, link: LinkProps) {
+      try {
+        await $fetch(link.href, {
+          method: link.type,
+          headers: {
+            authorization: useMyUserStore().getTokenWithBearer(),
+          },
+        });
+        this.removePersonOnStorage(id);
+        return "ok";
+      } catch (error: any) {
+        throw new Error(error.message);
+      }
+    },
+
+    findByIdOnStorage(id: number) {
+      return this.data?._embedded.people?.findIndex((index) => index.id === id);
+    },
+
+    removePersonOnStorage(id: number) {
+      const index = this.findByIdOnStorage(id);
+      console.log(index);
+      if (index !== undefined && index > -1)
+        this.data?._embedded.people?.splice(index, 1);
+    },
   },
 });
