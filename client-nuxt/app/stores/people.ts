@@ -59,7 +59,7 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
     async findOne(id: number) {
       const personOnStorage = this.findPersonByIdOnStorage(id);
       if (personOnStorage) {
-        this.person = personOnStorage;
+        this.person = { ...personOnStorage };
         return;
       }
 
