@@ -1,11 +1,25 @@
 import { defineStore } from "pinia";
 import type { Data } from "./../../types/Data";
 import type { LinkProps } from "~~/types/LinkProps";
+import type { Person } from "~~/types/Person";
+import { Gender } from "~~/enums/Gender";
+
+const defaultPerson = {
+  id: undefined,
+  firstName: "",
+  lastName: "",
+  address: "",
+  gender: Gender.MALE,
+  profileUrl: "",
+  photoUrl: "",
+  enabled: true,
+} as Partial<Person>;
 
 export const useMyPeopleStore = defineStore("myPeopleStore", {
   state: () => ({
     numPeople: 0,
     data: null as Data | null,
+    person: defaultPerson as Partial<Person>,
   }),
 
   getters: {
@@ -58,12 +72,16 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
       }
     },
 
-    findByIdOnStorage(id: number) {
+    findIndexByIdOnStorage(id: number) {
       return this.data?._embedded.people?.findIndex((index) => index.id === id);
     },
 
+    findPersonByIdOnStorage(id: number) {
+      return this.data?._embedded.people?.find((index) => index.id === id);
+    },
+
     removePersonOnStorage(id: number) {
-      const index = this.findByIdOnStorage(id);
+      const index = this.findIndexByIdOnStorage(id);
       console.log(index);
       if (index !== undefined && index > -1)
         this.data?._embedded.people?.splice(index, 1);
