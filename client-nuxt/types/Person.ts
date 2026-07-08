@@ -1,11 +1,12 @@
 import type { FunctionsLinks } from "./FunctionLinks";
+import { Gender } from "~~/enums/Gender";
 
 export interface Person {
-  id: number;
+  id?: number;
   firstName: string;
   lastName: string;
   address: string;
-  gender: "Male" | "Female";
+  gender: Gender;
   enabled: boolean;
   profileUrl: string;
   photoUrl: string;
