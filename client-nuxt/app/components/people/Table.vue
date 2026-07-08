@@ -40,10 +40,10 @@
         <b-td text-alignment="center">{{ person.gender }}</b-td>
         <b-td text-alignment="center"><a :href="person.profileUrl" target="_blank">Ver</a></b-td>
         <b-td>
-          <b-button color="outline-primary" icon="bi:person-fill"
+          <b-button color="outline-primary" icon="bi:pencil-square"
             @click.prevent="person.id && editPerson(person.id)">Editar
           </b-button>
-          <b-button color="outline-danger" icon="bi:trash-fill" @click.prevent="emit('remove', person)">Apagar
+          <b-button color="outline-danger" icon="bi:trash" @click.prevent="emit('remove', person)">Apagar
           </b-button>
         </b-td>
       </b-tr>
