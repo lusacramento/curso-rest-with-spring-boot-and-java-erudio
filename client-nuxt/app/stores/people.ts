@@ -4,6 +4,8 @@ import type { Data } from "./../../types/Data";
 import type { LinkProps } from "~~/types/LinkProps";
 import type { Person } from "~~/types/Person";
 import { Gender } from "~~/enums/Gender";
+import { Direction } from "~~/enums/Direction";
+import type { Pageable } from "~~/types/Pageable";
 
 const defaultPerson = {
   id: undefined,
@@ -16,11 +18,18 @@ const defaultPerson = {
   enabled: true,
 } as Partial<Person>;
 
+const defaultPageable = {
+  page: 0,
+  size: 12,
+  direction: Direction.ASC,
+} as Pageable;
+
 export const useMyPeopleStore = defineStore("myPeopleStore", {
   state: () => ({
     numPeople: 0,
     data: null as Data | null,
     person: { ...defaultPerson } as Partial<Person>,
+    pageable: { ...defaultPageable },
   }),
 
   getters: {
@@ -43,7 +52,8 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
     },
 
     async findAll() {
-      const url = useRoutesApi().people.person;
+      const { people, query } = useRoutesApi();
+      const url = `${people.person}?${query(this.pageable)}`;
       try {
         this.data = await $fetch<Data>(url, {
           method: "GET",

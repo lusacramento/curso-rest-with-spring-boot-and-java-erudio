@@ -1,3 +1,5 @@
+import type { Pageable } from "~~/types/Pageable";
+
 export const useRoutesApi = () => {
   const baseUrl = useRuntimeConfig().public.apiBaseUrl;
 
@@ -14,9 +16,14 @@ export const useRoutesApi = () => {
   const books = {
     count: `${baseUrl}/api/book/count`,
   };
+
+  const query = (pageable: Pageable) =>
+    `page=${pageable.page}&size=${pageable.size}&direction=${pageable.direction}`;
+
   return {
     user,
     people,
     books,
+    query,
   };
 };
