@@ -20,7 +20,7 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
   state: () => ({
     numPeople: 0,
     data: null as Data | null,
-    person: defaultPerson as Partial<Person>,
+    person: { ...defaultPerson } as Partial<Person>,
   }),
 
   getters: {
@@ -77,6 +77,25 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
       }
     },
 
+    async create() {
+      const url = useRoutesApi().people.person;
+
+      try {
+        await $fetch(url, {
+          method: "POST",
+          body: this.person,
+          headers: {
+            authorization: useMyUserStore().getTokenWithBearer(),
+          },
+        });
+
+        this.resetPersonToDefaultValues();
+        return "ok";
+      } catch (error: any) {
+        throw new Error(error.message);
+      }
+    },
+
     async update() {
       const url = this.person._links?.update.href;
       if (!url) return;
@@ -125,6 +144,10 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
       console.log(index);
       if (index !== undefined && index > -1)
         this.data?._embedded.people?.splice(index, 1);
+    },
+
+    resetPersonToDefaultValues() {
+      this.person = { ...defaultPerson };
     },
   },
 });

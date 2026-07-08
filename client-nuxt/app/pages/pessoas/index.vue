@@ -1,5 +1,6 @@
 <template>
   <div>
+    <PeopleHeader />
     <PeopleTable :people="people" @remove="removePerson" />
   </div>
 </template>
@@ -11,6 +12,7 @@ definePageMeta({
 })
 
 const { findAll } = useMyPeopleStore()
+import PeopleHeader from '~/components/people/PeopleHeader.vue'
 import { Messages } from '~~/enums/Messages'
 import type { Person } from '~~/types/Person'
 
@@ -22,7 +24,11 @@ await useAsyncData('fetch-people', async () => {
 const { people } = storeToRefs(useMyPeopleStore())
 
 const { remove } = useMyPeopleStore()
-const { set, show } = useToast()
+const { toast, set, show } = useToast()
+
+onMounted(() => {
+  if (toast.value.content && !toast.value.show) show()
+})
 
 async function removePerson(person: Person) {
   if (!person.id) return

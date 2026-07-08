@@ -45,7 +45,7 @@ onMounted(() => {
 
 async function fetchEdit() {
   try {
-    const response = await useMyPeopleStore().update()
+    const response = await update()
 
     if (response) {
       await set({ title: Messages.SUCCESS, content: Messages.SUCCESS_ALTERED, schema: 'success' })
@@ -57,5 +57,5 @@ async function fetchEdit() {
   }
 }
 
-const { person } = useMyPeopleStore()
+const { person, update } = useMyPeopleStore()
 </script>
