@@ -131,6 +131,21 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
       }
     },
 
+    async disable(id: number, link: LinkProps) {
+      try {
+        await $fetch(link.href, {
+          method: link.type,
+          headers: {
+            authorization: useMyUserStore().getTokenWithBearer(),
+          },
+        });
+        this.disablePersonOnStorage(id);
+        return "ok";
+      } catch (error: any) {
+        throw new Error(error.message);
+      }
+    },
+
     findIndexByIdOnStorage(id: number) {
       return this.data?._embedded.people?.findIndex((index) => index.id === id);
     },
@@ -144,6 +159,13 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
       console.log(index);
       if (index !== undefined && index > -1)
         this.data?._embedded.people?.splice(index, 1);
+    },
+
+    disablePersonOnStorage(id: number) {
+      const person = this.findPersonByIdOnStorage(id);
+      if (person) {
+        person.enabled = false;
+      }
     },
 
     resetPersonToDefaultValues() {

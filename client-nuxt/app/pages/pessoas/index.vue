@@ -1,7 +1,7 @@
 <template>
   <div>
     <PeopleHeader />
-    <PeopleTable :people="people" @remove="removePerson" />
+    <PeopleTable :people="people" @remove="removePerson" @disable="disablePerson" />
   </div>
 </template>
 
@@ -23,7 +23,7 @@ await useAsyncData('fetch-people', async () => {
 
 const { people } = storeToRefs(useMyPeopleStore())
 
-const { remove } = useMyPeopleStore()
+const { remove, disable } = useMyPeopleStore()
 const { toast, set, show } = useToast()
 
 onMounted(() => {
@@ -39,6 +39,33 @@ async function removePerson(person: Person) {
       const response = await remove(person.id, person._links.delete)
       if (response) {
         await set({ title: Messages.SUCCESS, content: Messages.SUCCESS_DELETED, schema: 'success' })
+        show()
+      }
+    } catch (error: any) {
+      const message = error.message as string
+      if (message.includes('404')) {
+        await set({ title: Messages.ERROR, content: Messages.ERROR_NOT_FOUND, schema: 'error' })
+        show()
+        return
+      }
+
+      await set({ title: Messages.ERROR, content: Messages.ERROR_DELETED, schema: 'error' })
+      show()
+    }
+  }
+}
+
+async function disablePerson(person: Person) {
+  if (!person.id) return
+
+  const isConfirm = confirm(`Deseja desabilitar a pessoa "${person.firstName} ${person.lastName}" ?\nPara ativar novamente, edite os dados da pessoa`)
+  if (!isConfirm) return
+
+  if (person._links.disablePerson) {
+    try {
+      const response = await disable(person.id, person._links.disablePerson)
+      if (response) {
+        await set({ title: Messages.SUCCESS, content: Messages.SUCCESS_DISABLED_PERSON, schema: 'success' })
         show()
       }
     } catch (error: any) {

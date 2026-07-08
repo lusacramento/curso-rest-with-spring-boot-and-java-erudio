@@ -40,6 +40,12 @@
         <b-td text-alignment="center">{{ person.gender }}</b-td>
         <b-td text-alignment="center"><a :href="person.profileUrl" target="_blank">Ver</a></b-td>
         <b-td>
+          <b-button v-if="person.enabled" color="primary" :disabled="!person.enabled"
+            @click.prevent="emit('disable', person)">Habilitado
+          </b-button>
+          <b-button v-else color="outline-primary" disabled>
+            Desabilitado
+          </b-button>
           <b-button color="outline-primary" icon="bi:pencil-square"
             @click.prevent="person.id && editPerson(person.id)">Editar
           </b-button>
@@ -66,6 +72,7 @@ function editPerson(id: number) {
 }
 
 const emit = defineEmits<{
-  (e: 'remove', person: Person): void
+  (e: 'remove', person: Person): void,
+  (e: 'disable', person: Person): void
 }>()
 </script>
