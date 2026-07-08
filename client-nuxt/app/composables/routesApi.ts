@@ -7,6 +7,7 @@ export const useRoutesApi = () => {
   };
 
   const people = {
+    person: `${baseUrl}/api/v1/person`,
     count: `${baseUrl}/api/v1/person/count`,
   };
 
