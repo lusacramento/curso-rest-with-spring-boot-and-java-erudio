@@ -1,3 +1,4 @@
+import { useRoutesApi } from "./../composables/routesApi";
 import { defineStore } from "pinia";
 import type { Data } from "./../../types/Data";
 import type { LinkProps } from "~~/types/LinkProps";
@@ -55,7 +56,46 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
       }
     },
 
-    update() {},
+    async findOne(id: number) {
+      const personOnStorage = this.findPersonByIdOnStorage(id);
+      if (personOnStorage) {
+        this.person = personOnStorage;
+        return;
+      }
+
+      try {
+        const url = `${useRoutesApi().people.person}/${id}`;
+        const person = await $fetch<Person>(url, {
+          method: "GET",
+          headers: {
+            authorization: useMyUserStore().getTokenWithBearer(),
+          },
+        });
+        this.person = person;
+      } catch (error: any) {
+        throw new Error(error.message);
+      }
+    },
+
+    async update() {
+      const url = this.person._links?.update.href;
+      if (!url) return;
+
+      const method = this.person._links?.update.type;
+
+      try {
+        await $fetch(url, {
+          method: method,
+          body: this.person,
+          headers: {
+            authorization: useMyUserStore().getTokenWithBearer(),
+          },
+        });
+        return "ok";
+      } catch (error: any) {
+        throw new Error(error.message);
+      }
+    },
 
     async remove(id: number, link: LinkProps) {
       try {

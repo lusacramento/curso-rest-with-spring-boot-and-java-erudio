@@ -40,6 +40,9 @@
         <b-td text-alignment="center">{{ person.gender }}</b-td>
         <b-td text-alignment="center"><a :href="person.profileUrl" target="_blank">Ver</a></b-td>
         <b-td>
+          <b-button color="outline-primary" icon="bi:person-fill"
+            @click.prevent="person.id && editPerson(person.id)">Editar
+          </b-button>
           <b-button color="outline-danger" icon="bi:trash-fill" @click.prevent="removePerson(person)">Apagar
           </b-button>
         </b-td>
@@ -59,6 +62,12 @@ const props = defineProps<{
 
 const { remove } = useMyPeopleStore()
 const { set, show } = useToast()
+
+const { push } = useRouter()
+function editPerson(id: number) {
+  if (!id) return
+  push(`/pessoa/editar/${id}`)
+}
 
 async function removePerson(person: Person) {
   const isConfirm = confirm(`Deseja realmente apagar o usuário "${person.firstName} ${person.lastName}" ?\nApós confirmar, o dado será perdido permanentemente!`)
