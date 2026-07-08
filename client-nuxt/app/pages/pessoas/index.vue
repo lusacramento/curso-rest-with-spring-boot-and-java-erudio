@@ -33,7 +33,7 @@ onMounted(() => {
 async function removePerson(person: Person) {
   if (!person.id) return
 
-  const isConfirm = confirm(`Deseja realmente apagar o usuário "${person.firstName} ${person.lastName}" ?\nApós confirmar, o dado será perdido permanentemente!`)
+  const isConfirm = confirm(`Deseja realmente apagar a pessoa "${person.firstName} ${person.lastName}" ?\nApós confirmar, o dado será perdido permanentemente!`)
   if (isConfirm) {
     try {
       const response = await remove(person.id, person._links.delete)

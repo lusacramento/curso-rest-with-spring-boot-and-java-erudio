@@ -4,7 +4,7 @@
       {{ numPeople }} Pessoas
     </b-div>
     <b-div class="count-items" border padding="5" @click="redirect('books')">
-      {{ numBooks }} Books
+      {{ numBooks }} Livros
     </b-div>
   </Container>
 </template>
