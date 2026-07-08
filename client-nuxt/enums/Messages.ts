@@ -4,6 +4,7 @@ export const enum Messages {
   SUCCESS_LOGOUT = "Para voltar a acessar, faça login novamente",
   SUCCESS_LOGIN = "A partir de agora já está logado",
   SUCCESS_DELETED = "Dado apagado com sucesso!",
+  SUCCESS_ALTERED = "Dados alterados com sucesso",
 
   // Alert messages
   ALERT = "Atenção",
