@@ -1,5 +1,6 @@
 <template>
   <div>
+    <TemplatesListHeader />
     <b-div text-alignment="center">
       <TablesBooksTable :books="books" @remove="removeBook" />
     </b-div>

@@ -88,6 +88,27 @@ export const useMyBooksStore = defineStore("myBooksStore", {
       }
     },
 
+    async create() {
+      this.book.launchDate = this.toUniversalDateFormat(this.book.launchDate);
+
+      const url = useRoutesApi().books.book;
+
+      try {
+        await $fetch(url, {
+          method: "POST",
+          body: this.book,
+          headers: {
+            authorization: useMyUserStore().getTokenWithBearer(),
+          },
+        });
+
+        this.resetBookToDefaultValues();
+        return "ok";
+      } catch (error: any) {
+        throw new Error(error.message);
+      }
+    },
+
     async update() {
       this.book.launchDate = this.toUniversalDateFormat(this.book.launchDate);
 
@@ -137,6 +158,10 @@ export const useMyBooksStore = defineStore("myBooksStore", {
       const index = this.findIndexByIdOnStorage(id);
       if (index !== undefined && index > -1)
         this.data?._embedded.books?.splice(index, 1);
+    },
+
+    resetBookToDefaultValues() {
+      this.book = { ...defaultBook };
     },
 
     toBrazilDateFormat(date: string) {

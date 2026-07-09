@@ -4,7 +4,7 @@
       <Col col="2" flex justify-content="center">
       <TemplatesAddItem />
       </Col>
-      <Col col="7">
+      <Col col="7" v-show="isShow">
       <TemplatesSearchItem />
       </Col>
       <Col col="3" flex justify-content="center">
@@ -13,3 +13,9 @@
     </Row>
   </Container>
 </template>
+
+<script setup lang="ts">
+const isShow = computed(() => {
+  return useRoute().path === '/pessoas' ? true : false
+})
+</script>
