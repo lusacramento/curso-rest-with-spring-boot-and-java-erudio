@@ -1,7 +1,13 @@
 <template>
   <div>
-    <PeopleHeader />
-    <PeopleTable :people="people" @remove="removePerson" @disable="disablePerson" />
+    <b-div v-if="page?.totalElements === 0">
+      <span>Não há pessoas cadastradas!</span>
+    </b-div>
+    <b-div v-else>
+      <PeopleHeader />
+      <PeopleTable :people="people" @remove="removePerson" @disable="disablePerson" />
+      <PeoplePagination />
+    </b-div>
   </div>
 </template>
 
@@ -23,7 +29,7 @@ await useAsyncData('fetch-people', async () => {
 
 const { people } = storeToRefs(useMyPeopleStore())
 
-const { remove, disable } = useMyPeopleStore()
+const { remove, disable, page } = useMyPeopleStore()
 const { toast, set, show } = useToast()
 
 onMounted(() => {
@@ -82,3 +88,10 @@ async function disablePerson(person: Person) {
   }
 }
 </script>
+
+<style scoped>
+span {
+  font-size: larger;
+  font-weight: bold;
+}
+</style>
