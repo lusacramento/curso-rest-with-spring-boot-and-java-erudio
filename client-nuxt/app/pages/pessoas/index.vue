@@ -1,13 +1,14 @@
 <template>
   <div>
-    <b-div v-if="page?.totalElements === 0">
-      <span>Não há pessoas cadastradas!</span>
+    <span>Não há pessoas cadastradas!</span>
+    <PeopleHeader />
+    <b-div v-if="!isSomeElements" text-alignment="center" margin="5">
+      <span>Não foram encontrados registros</span>
     </b-div>
     <b-div v-else>
-      <PeopleHeader />
       <PeopleTable :people="people" @remove="removePerson" @disable="disablePerson" />
-      <PeoplePagination />
     </b-div>
+    <PeoplePagination />
   </div>
 </template>
 
@@ -27,13 +28,17 @@ await useAsyncData('fetch-people', async () => {
   return true
 })
 
-const { people } = storeToRefs(useMyPeopleStore())
+const { people, firstNameSearch, isSomeElements } = storeToRefs(useMyPeopleStore())
 
-const { remove, disable, page } = useMyPeopleStore()
+const { remove, disable } = useMyPeopleStore()
 const { toast, set, show } = useToast()
 
 onMounted(() => {
   if (toast.value.content && !toast.value.show) show()
+})
+
+onBeforeRouteLeave(() => {
+  firstNameSearch.value = ''
 })
 
 async function removePerson(person: Person) {
