@@ -1,14 +1,14 @@
 <template>
   <div>
     <span>Não há pessoas cadastradas!</span>
-    <PeopleHeader />
+    <TemplatesListHeader />
     <b-div v-if="!isSomeElements" text-alignment="center" margin="5">
       <span>Não foram encontrados registros</span>
     </b-div>
     <b-div v-else text-alignment="center">
       <TablesPeopleTable :people="people" @remove="removePerson" @disable="disablePerson" @report="getReport" />
       <PeoplePagination />
-      <PeopleExportPage margin="y-2" @export="exportPage" />
+      <TemplatesExportPage margin="y-2" @export="exportPage" />
     </b-div>
   </div>
 </template>
@@ -20,7 +20,6 @@ definePageMeta({
 })
 
 const { findAll } = useMyPeopleStore()
-import PeopleHeader from '~/components/people/PeopleHeader.vue'
 import { Messages } from '~~/enums/Messages'
 import type { Person } from '~~/types/Person'
 

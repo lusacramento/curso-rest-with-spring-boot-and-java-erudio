@@ -2,13 +2,13 @@
   <Container type="fluid" margin="b-3">
     <Row flex justify-content="center" align-items="end">
       <Col col="2" flex justify-content="center">
-      <PeopleAddPerson />
+      <TemplatesAddItem />
       </Col>
       <Col col="7">
-      <PeopleSearch />
+      <TemplatesSearchItem />
       </Col>
       <Col col="3" flex justify-content="center">
-      <PeoplePagable />
+      <TemplatesPagable />
       </Col>
     </Row>
   </Container>
