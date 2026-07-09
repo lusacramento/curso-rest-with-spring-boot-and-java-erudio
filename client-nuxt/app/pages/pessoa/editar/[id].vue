@@ -7,7 +7,7 @@
       </b-div>
       </Col>
       <Col>
-      <PeopleForm :person="person" @save="fetchEdit" />
+      <FormsPersonForm :person="person" @save="fetchEdit" />
       </Col>
     </Row>
 
