@@ -6,7 +6,7 @@
       <span>Não foram encontrados registros</span>
     </b-div>
     <b-div v-else text-alignment="center">
-      <PeopleTable :people="people" @remove="removePerson" @disable="disablePerson" @report="getReport" />
+      <TablesPeopleTable :people="people" @remove="removePerson" @disable="disablePerson" @report="getReport" />
       <PeoplePagination />
       <PeopleExportPage margin="y-2" @export="exportPage" />
     </b-div>

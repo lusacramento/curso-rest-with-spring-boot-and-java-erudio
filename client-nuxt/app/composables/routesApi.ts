@@ -18,8 +18,11 @@ export const useRoutesApi = () => {
     exportPage: `${baseUrl}/${personUrl}/exportPage`,
   };
 
+  const bookUrl = "api/book";
+
   const books = {
-    count: `${baseUrl}/api/book/count`,
+    book: `${baseUrl}/${bookUrl}`,
+    count: `${baseUrl}/${bookUrl}/count`,
   };
 
   const query = (pageable: Pageable) =>
