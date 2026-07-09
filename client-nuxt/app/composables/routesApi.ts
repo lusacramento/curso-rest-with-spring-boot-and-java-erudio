@@ -8,10 +8,12 @@ export const useRoutesApi = () => {
     register: `${baseUrl}/auth/createUser`,
   };
 
+  const personUrl = "api/v1/person";
+
   const people = {
-    person: `${baseUrl}/api/v1/person`,
-    count: `${baseUrl}/api/v1/person/count`,
-    findByName: `${baseUrl}/api/v1/person/findPeopleByName`,
+    person: `${baseUrl}/${personUrl}`,
+    count: `${baseUrl}/${personUrl}/count`,
+    findByName: `${baseUrl}/${personUrl}/findPeopleByName`,
   };
 
   const books = {
