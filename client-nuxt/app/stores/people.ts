@@ -236,7 +236,6 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
 
     removePersonOnStorage(id: number) {
       const index = this.findIndexByIdOnStorage(id);
-      console.log(index);
       if (index !== undefined && index > -1)
         this.data?._embedded.people?.splice(index, 1);
     },
