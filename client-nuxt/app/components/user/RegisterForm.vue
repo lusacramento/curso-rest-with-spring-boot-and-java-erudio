@@ -3,19 +3,19 @@
         <BForm>
             <BFormControl margin="b-3">
                 <BFormLabel>Nome Completo</BFormLabel>
-                <BFormInput v-model="fullname" type="text" />
+                <BFormInput v-model="fullname" type="text" placeholder="Digite seu nome completo" />
             </BFormControl>
             <BFormControl margin="b-3">
                 <BFormLabel>Nome de usuário</BFormLabel>
-                <BFormInput v-model="username" type="text" />
+                <BFormInput v-model="username" type="text" placeholder="Digite o nome de usuário" />
             </BFormControl>
             <BFormControl margin="b-3">
                 <BFormLabel>Senha</BFormLabel>
-                <BFormInput v-model="password" type="password" />
+                <BFormInput v-model="password" type="password" placeholder="Digite a senha" />
             </BFormControl>
             <BFormControl margin="b-3">
                 <BFormLabel>Repita sua Senha</BFormLabel>
-                <BFormInput v-model="repeatPassword" type="password" />
+                <BFormInput v-model="repeatPassword" type="password" placeholder="Digite a senha novamente" />
             </BFormControl>
             <b-div flex justify-content="center" margin="4">
                 <b-button type="button" color="primary" @click="handleSubmit">

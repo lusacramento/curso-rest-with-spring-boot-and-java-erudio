@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="d-flex justify-content-center align-items-center h-100">
     <TemplatesAppCounter :num-people="numPeople" :num-books="numBooks" />
   </div>
 </template>

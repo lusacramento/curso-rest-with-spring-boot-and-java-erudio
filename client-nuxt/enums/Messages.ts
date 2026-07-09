@@ -3,7 +3,10 @@ export const enum Messages {
   SUCCESS = "Sucesso",
   SUCCESS_LOGOUT = "Para voltar a acessar, faça login novamente",
   SUCCESS_LOGIN = "A partir de agora já está logado",
-  SUCCESS_TITLE = "Sucesso",
+  SUCCESS_DELETED = "Dado apagado com sucesso!",
+  SUCCESS_ALTERED = "Dados alterados com sucesso",
+  SUCCESS_CREATED = "Dados cadastrados com sucesso",
+  SUCCESS_DISABLED_PERSON = "Pessoa desabilitada com sucesso",
 
   // Alert messages
   ALERT = "Atenção",
@@ -16,4 +19,7 @@ export const enum Messages {
   BAD_CREDENTIALS = "Por favor, verifique seu nome de usuário e senha",
   ERROR_DIFFS_PASSWORDS = "As duas senhas tem que ser idênticas",
   ERROR_SERVER = "Houve um erro no servidor",
+  ERROR_DELETED = "Houve um erro ao tentar apagar o dado",
+  ERROR_NOT_FOUND = "Usuário não encontrado",
+  ERROR_REPORT = "Não foi possível gerar o relatório",
 }
