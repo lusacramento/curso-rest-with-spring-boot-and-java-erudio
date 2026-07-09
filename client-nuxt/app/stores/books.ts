@@ -65,5 +65,9 @@ export const useMyBooksStore = defineStore("myBooksStore", {
         console.error(error);
       }
     },
+
+    toBrazilDateFormat(date: string) {
+      return date.split("-").reverse().join("/");
+    },
   },
 });

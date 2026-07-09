@@ -26,7 +26,7 @@
         </b-th>
 
         <b-td>{{ book.author }}</b-td>
-        <b-td>{{ book.launchDate }}</b-td>
+        <b-td>{{ toBrazilDateFormat(book.launchDate) }}</b-td>
         <b-td>{{ book.price }}</b-td>
         <b-td text-alignment="center">{{ book.title }}</b-td>
       </b-tr>
@@ -36,6 +36,8 @@
 
 <script lang="ts" setup>
 import type { Book } from '~~/types/Book';
+
+const { toBrazilDateFormat } = useMyBooksStore()
 
 const props = defineProps<{
   books: Book[] | undefined
