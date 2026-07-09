@@ -7,20 +7,18 @@
       <BInputGroupText>
         <BIcon icon="bi:search" margin="2" />
       </BInputGroupText>
-      <BFormInput v-model="firstName" class="people-header-item" type="text" placeholder="Primeiro Nome..."
-        @update:model-value="search" />
+      <BFormInput v-model="firstNameSearch" class="people-header-item" type="text" placeholder="Primeiro Nome..."
+        @update:model-value="findByName()" />
     </BInputGroup>
   </BForm>
 </template>
 
 <script lang="ts" setup>
-const firstName = ref('')
+const { firstNameSearch } = storeToRefs(useMyPeopleStore())
 
-function search() {
-  if (firstName.value.length >= 3) {
-    console.log(firstName.value)
-  }
-}
+const { findByName } = useMyPeopleStore()
+
+
 </script>
 
 <style scoped>

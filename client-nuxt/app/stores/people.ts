@@ -30,11 +30,18 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
     data: null as Data | null,
     person: { ...defaultPerson } as Partial<Person>,
     pageable: { ...defaultPageable },
+    firstNameSearch: "",
   }),
 
   getters: {
     people: (state) => state.data?._embedded?.people ?? [],
     page: (state) => state.data?.page,
+    isSomeElements: (state) => {
+      if (state.data?.page !== undefined) {
+        const elements = state.data?.page?.totalElements;
+        return elements > 0 ? true : false;
+      }
+    },
   },
 
   actions: {
@@ -86,6 +93,22 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
       } catch (error: any) {
         throw new Error(error.message);
       }
+    },
+
+    async findByName() {
+      const { findByName } = useRoutesApi().people;
+      const { query } = useRoutesApi();
+      const url = `${findByName}/${this.firstNameSearch}?${query(this.pageable)}`;
+
+      try {
+        this.data = await $fetch<Data>(url, {
+          method: "GET",
+          headers: {
+            authorization: useMyUserStore().getTokenWithBearer(),
+          },
+        });
+        return "ok";
+      } catch (error) {}
     },
 
     async create() {
@@ -185,12 +208,12 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
 
     getPrevPage() {
       this.pageable.page--;
-      this.findAll();
+      this.firstNameSearch === "" ? this.findAll() : this.findByName();
     },
 
     getNextPage() {
       this.pageable.page++;
-      this.findAll();
+      this.firstNameSearch === "" ? this.findAll() : this.findByName();
     },
   },
 });
