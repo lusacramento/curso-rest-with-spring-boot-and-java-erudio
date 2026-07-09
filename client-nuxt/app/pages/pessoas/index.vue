@@ -27,7 +27,7 @@ await useAsyncData('fetch-people', async () => {
   return true
 })
 
-const { people, firstNameSearch, isSomeElements } = storeToRefs(useMyPeopleStore())
+const { people, firstNameSearch, isSomeElements, pageable } = storeToRefs(useMyPeopleStore())
 
 const { remove, disable } = useMyPeopleStore()
 const { toast, set, show } = useToast()
@@ -112,7 +112,11 @@ async function disablePerson(person: Person) {
     }
   }
 }
-</script>
+
+provide('pagination_context', {
+  pageable, // Passa a referência reativa da propriedade
+  findAll: findAll
+})</script>
 
 <style scoped>
 span {

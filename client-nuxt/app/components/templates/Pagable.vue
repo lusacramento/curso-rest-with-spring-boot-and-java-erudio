@@ -1,32 +1,21 @@
 <template>
-  <b-div>
+  <b-div v-if="context">
     <Row flex text-alignment="center">
       <Col>
       <BFormLabel>Tamanho</BFormLabel>
-      <BFormSelect class="people-header-item size-item" v-model="size" @change="updateSize()">
-        <option value="12">
-          12
-        </option>
-        <option value="25">
-          25
-        </option>
-        <option value="50">
-          50
-        </option>
-        <option value="100">
-          100
-        </option>
+      <BFormSelect class="people-header-item size-item" v-model="stringSize" @change="updateData">
+        <option value="12">12</option>
+        <option value="25">25</option>
+        <option value="50">50</option>
+        <option value="100">100</option>
       </BFormSelect>
       </Col>
       <Col>
       <BFormLabel>Direção</BFormLabel>
-      <BFormSelect class="people-header-item direction-item" v-model="direction" @change="updateDirection()">
-        <option :value="Direction.ASC">
-          Ascendente
-        </option>
-        <option :value="Direction.DESC">
-          Descendente
-        </option>
+      <BFormSelect class="people-header-item direction-item" v-model="context.pageable.value.direction"
+        @change="updateData">
+        <option :value="Direction.ASC">Ascendente</option>
+        <option :value="Direction.DESC">Descendente</option>
       </BFormSelect>
       </Col>
     </Row>
@@ -35,22 +24,30 @@
 
 <script lang="ts" setup>
 import { Direction } from '~~/enums/Direction'
+import type { Pageable } from '~~/types/Pageable'
 
-const size = ref('12')
-const direction = ref(Direction.ASC) as Ref<Direction>
-
-const { pageable } = storeToRefs(useMyPeopleStore())
-const { findAll } = useMyPeopleStore()
-
-
-async function updateSize() {
-  pageable.value.size = await Number(size.value)
-  findAll()
+interface PaginationContext {
+  pageable: Ref<Pageable>
+  findAll: () => void
 }
 
-function updateDirection() {
-  pageable.value.direction = direction.value
-  findAll()
+const context = inject<PaginationContext>('pagination_context')
+
+const stringSize = computed({
+  get() {
+    return context?.pageable.value.size.toString() || '12'
+  },
+  set(newValue: string) {
+    if (context) {
+      context.pageable.value.size = Number(newValue)
+    }
+  }
+})
+
+function updateData() {
+  if (!context) return
+
+  context.findAll()
 }
 </script>
 

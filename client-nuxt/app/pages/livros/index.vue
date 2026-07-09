@@ -25,7 +25,7 @@ await useAsyncData('fetch-books', async () => {
   return true
 })
 
-const { books, isSomeElements } = storeToRefs(useMyBooksStore())
+const { books, isSomeElements, pageable } = storeToRefs(useMyBooksStore())
 
 onMounted(() => {
   if (toast.value.content && !toast.value.show) show()
@@ -55,6 +55,11 @@ async function removeBook(book: Book) {
     }
   }
 }
+
+provide('pagination_context', {
+  pageable, // Passa a referência reativa da propriedade
+  findAll: findAll
+})
 </script>
 
 <style scoped>
