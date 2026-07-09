@@ -34,6 +34,7 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
 
   getters: {
     people: (state) => state.data?._embedded?.people ?? [],
+    page: (state) => state.data?.page,
   },
 
   actions: {
@@ -180,6 +181,16 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
 
     resetPersonToDefaultValues() {
       this.person = { ...defaultPerson };
+    },
+
+    getPrevPage() {
+      this.pageable.page--;
+      this.findAll();
+    },
+
+    getNextPage() {
+      this.pageable.page++;
+      this.findAll();
     },
   },
 });
