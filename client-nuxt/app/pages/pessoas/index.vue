@@ -1,6 +1,5 @@
 <template>
   <div>
-    <span>Não há pessoas cadastradas!</span>
     <TemplatesListHeader />
     <b-div v-if="!isSomeElements" text-alignment="center" margin="5">
       <span>Não foram encontrados registros</span>
