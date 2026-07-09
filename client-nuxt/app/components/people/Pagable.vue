@@ -3,14 +3,7 @@
     <Row flex text-alignment="center">
       <Col>
       <BFormLabel>Tamanho</BFormLabel>
-      </Col>
-      <Col>
-      <BFormLabel>Direção</BFormLabel>
-      </Col>
-    </Row>
-    <Row flex text-alignment="center">
-      <Col>
-      <BFormSelect v-model="size" @change="updateSize()">
+      <BFormSelect class="people-header-item size-item" v-model="size" @change="updateSize()">
         <option value="12">
           12
         </option>
@@ -26,7 +19,8 @@
       </BFormSelect>
       </Col>
       <Col>
-      <BFormSelect v-model="direction" @change="updateDirection()">
+      <BFormLabel>Direção</BFormLabel>
+      <BFormSelect class="people-header-item direction-item" v-model="direction" @change="updateDirection()">
         <option :value="Direction.ASC">
           Ascendente
         </option>
@@ -59,3 +53,17 @@ function updateDirection() {
   findAll()
 }
 </script>
+
+<style scoped>
+.people-header-item {
+  height: 45px;
+}
+
+.direction-item {
+  width: 150px;
+}
+
+.size-item {
+  width: 70px;
+}
+</style>

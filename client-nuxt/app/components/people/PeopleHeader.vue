@@ -1,19 +1,15 @@
 <template>
-  <Container>
-    <Row justify-content="center">
-      <Col>
-      <b-button color="outline-primary" icon="bi:pencil-square"
-        @click="useRouter().push('/pessoa/cadastrar')">Adicionar</b-button>
+  <Container type="fluid" margin="b-3">
+    <Row flex justify-content="center" align-items="end">
+      <Col col="2" flex justify-content="center">
+      <PeopleAddPerson />
       </Col>
-      <Col>
+      <Col col="7">
+      <PeopleSearch />
+      </Col>
+      <Col col="3" flex justify-content="center">
       <PeoplePagable />
       </Col>
     </Row>
   </Container>
 </template>
-
-<script lang="ts" setup>
-
-</script>
-
-<style></style>

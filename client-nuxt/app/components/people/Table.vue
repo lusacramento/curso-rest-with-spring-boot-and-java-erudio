@@ -39,7 +39,7 @@
         <b-td>{{ person.address }}</b-td>
         <b-td text-alignment="center">{{ person.gender }}</b-td>
         <b-td text-alignment="center"><a :href="person.profileUrl" target="_blank">Ver</a></b-td>
-        <b-td>
+        <b-td flex justify-content="evenly">
           <b-button v-if="person.enabled" color="primary" :disabled="!person.enabled"
             @click.prevent="emit('disable', person)">Habilitado
           </b-button>
