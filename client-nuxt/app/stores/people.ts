@@ -1,3 +1,4 @@
+import { FileTypes } from "./../../enums/FileTypes";
 import { useRoutesApi } from "./../composables/routesApi";
 import { defineStore } from "pinia";
 import type { Data } from "./../../types/Data";
@@ -175,6 +176,27 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
         });
         this.disablePersonOnStorage(id);
         return "ok";
+      } catch (error: any) {
+        throw new Error(error.message);
+      }
+    },
+
+    async getReport(id: number) {
+      const url = `${useRoutesApi().people.export}/${id}`;
+      try {
+        const response = await $fetch<Blob>(url, {
+          method: "GET",
+          headers: {
+            authorization: useMyUserStore().getTokenWithBearer(),
+            accept: FileTypes.PDF,
+          },
+        });
+
+        if (import.meta.client) {
+          const blobUrl = window.URL.createObjectURL(response);
+          window.open(blobUrl, "_blank");
+          setTimeout(() => window.URL.revokeObjectURL(blobUrl), 1000);
+        }
       } catch (error: any) {
         throw new Error(error.message);
       }

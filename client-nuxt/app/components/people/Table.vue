@@ -40,16 +40,19 @@
         <b-td text-alignment="center">{{ person.gender }}</b-td>
         <b-td text-alignment="center"><a :href="person.profileUrl" target="_blank">Ver</a></b-td>
         <b-td flex justify-content="evenly">
+          <b-button color="outline-primary" icon="bi:journal-text" @click.prevent="emit('report', person)">
+            Relatório
+          </b-button>
           <b-button v-if="person.enabled" color="primary" :disabled="!person.enabled"
             @click.prevent="emit('disable', person)">Habilitado
           </b-button>
-          <b-button v-else color="outline-primary" disabled>
+          <b-button v-else color="outline-secoundary" disabled>
             Desabilitado
           </b-button>
-          <b-button color="outline-primary" icon="bi:pencil-square"
-            @click.prevent="person.id && editPerson(person.id)">Editar
+          <b-button color="outline-primary" icon="bi:pencil-square" @click.prevent="person.id && editPerson(person.id)">
+            Editar
           </b-button>
-          <b-button color="outline-danger" icon="bi:trash" @click.prevent="emit('remove', person)">Apagar
+          <b-button color="outline-danger" icon="bi:trash" @click.prevent="emit('remove', person)"> Apagar
           </b-button>
         </b-td>
       </b-tr>
@@ -73,6 +76,7 @@ function editPerson(id: number) {
 
 const emit = defineEmits<{
   (e: 'remove', person: Person): void,
-  (e: 'disable', person: Person): void
+  (e: 'disable', person: Person): void,
+  (e: 'report', person: Person): void
 }>()
 </script>

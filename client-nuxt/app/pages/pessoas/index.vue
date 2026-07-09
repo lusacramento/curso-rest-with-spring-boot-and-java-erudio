@@ -6,7 +6,7 @@
       <span>Não foram encontrados registros</span>
     </b-div>
     <b-div v-else>
-      <PeopleTable :people="people" @remove="removePerson" @disable="disablePerson" />
+      <PeopleTable :people="people" @remove="removePerson" @disable="disablePerson" @report="getReport" />
     </b-div>
     <PeoplePagination />
   </div>
@@ -64,6 +64,17 @@ async function removePerson(person: Person) {
       show()
     }
   }
+}
+
+async function getReport(person: Person) {
+  if (person.id)
+    try {
+      await useMyPeopleStore().getReport(person.id)
+    } catch (error) {
+      if (error)
+        await set({ title: Messages.ERROR, content: Messages.ERROR_REPORT, schema: 'error' })
+      show()
+    }
 }
 
 async function disablePerson(person: Person) {

@@ -21,4 +21,5 @@ export const enum Messages {
   ERROR_SERVER = "Houve um erro no servidor",
   ERROR_DELETED = "Houve um erro ao tentar apagar o dado",
   ERROR_NOT_FOUND = "Usuário não encontrado",
+  ERROR_REPORT = "Não foi possível gerar o relatório",
 }
