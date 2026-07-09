@@ -202,6 +202,30 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
       }
     },
 
+    async exportPage() {
+      const { exportPage } = useRoutesApi().people;
+      const { query } = useRoutesApi();
+      const url = `${exportPage}?${query(this.pageable)}`;
+
+      try {
+        const response = await $fetch<Blob>(url, {
+          method: "GET",
+          headers: {
+            authorization: useMyUserStore().getTokenWithBearer(),
+            accept: FileTypes.PDF,
+          },
+        });
+
+        if (import.meta.client) {
+          const blobUrl = window.URL.createObjectURL(response);
+          window.open(blobUrl, "_blank");
+          setTimeout(() => window.URL.revokeObjectURL(blobUrl), 1000);
+        }
+      } catch (error: any) {
+        throw new Error(error.message);
+      }
+    },
+
     findIndexByIdOnStorage(id: number) {
       return this.data?._embedded.people?.findIndex((index) => index.id === id);
     },

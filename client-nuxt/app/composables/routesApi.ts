@@ -15,6 +15,7 @@ export const useRoutesApi = () => {
     count: `${baseUrl}/${personUrl}/count`,
     findByName: `${baseUrl}/${personUrl}/findPeopleByName`,
     export: `${baseUrl}/${personUrl}/export`,
+    exportPage: `${baseUrl}/${personUrl}/exportPage`,
   };
 
   const books = {

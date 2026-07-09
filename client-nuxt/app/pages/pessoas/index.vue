@@ -5,10 +5,11 @@
     <b-div v-if="!isSomeElements" text-alignment="center" margin="5">
       <span>Não foram encontrados registros</span>
     </b-div>
-    <b-div v-else>
+    <b-div v-else text-alignment="center">
       <PeopleTable :people="people" @remove="removePerson" @disable="disablePerson" @report="getReport" />
+      <PeoplePagination />
+      <PeopleExportPage margin="y-2" @export="exportPage" />
     </b-div>
-    <PeoplePagination />
   </div>
 </template>
 
@@ -75,6 +76,16 @@ async function getReport(person: Person) {
         await set({ title: Messages.ERROR, content: Messages.ERROR_REPORT, schema: 'error' })
       show()
     }
+}
+
+async function exportPage() {
+  try {
+    await useMyPeopleStore().exportPage()
+  } catch (error) {
+    if (error)
+      await set({ title: Messages.ERROR, content: Messages.ERROR_REPORT, schema: 'error' })
+    show()
+  }
 }
 
 async function disablePerson(person: Person) {
