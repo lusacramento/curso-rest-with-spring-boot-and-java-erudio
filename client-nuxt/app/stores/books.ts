@@ -67,6 +67,49 @@ export const useMyBooksStore = defineStore("myBooksStore", {
       }
     },
 
+    async findOne(id: number) {
+      const bookOnStorage = this.findBookByIdOnStorage(id);
+      if (bookOnStorage) {
+        this.book = { ...bookOnStorage };
+        return;
+      }
+
+      try {
+        const url = `${useRoutesApi().books.book}/${id}`;
+        const book = await $fetch<Book>(url, {
+          method: "GET",
+          headers: {
+            authorization: useMyUserStore().getTokenWithBearer(),
+          },
+        });
+        this.book = book;
+      } catch (error: any) {
+        throw new Error(error.message);
+      }
+    },
+
+    async update() {
+      this.book.launchDate = this.toUniversalDateFormat(this.book.launchDate);
+
+      const url = this.book._links?.update.href;
+      if (!url) return;
+
+      const method = this.book._links?.update.type;
+
+      try {
+        await $fetch(url, {
+          method: method,
+          body: this.book,
+          headers: {
+            authorization: useMyUserStore().getTokenWithBearer(),
+          },
+        });
+        return "ok";
+      } catch (error: any) {
+        throw new Error(error.message);
+      }
+    },
+
     async remove(id: number, link: LinkProps) {
       try {
         await $fetch(link.href, {
@@ -86,6 +129,10 @@ export const useMyBooksStore = defineStore("myBooksStore", {
       return this.data?._embedded.books?.findIndex((index) => index.id === id);
     },
 
+    findBookByIdOnStorage(id: number) {
+      return this.data?._embedded.books?.find((index) => index.id === id);
+    },
+
     removeBookonOnStorage(id: number) {
       const index = this.findIndexByIdOnStorage(id);
       if (index !== undefined && index > -1)
@@ -94,6 +141,18 @@ export const useMyBooksStore = defineStore("myBooksStore", {
 
     toBrazilDateFormat(date: string) {
       return date.split("-").reverse().join("/");
+    },
+
+    toUniversalDateFormat(dataInput: string | Date | null | undefined): string {
+      if (!dataInput) return "";
+
+      const dataObj = new Date(dataInput);
+
+      if (isNaN(dataObj.getTime())) {
+        return "";
+      }
+
+      return dataObj.toISOString().split("T")[0] ?? "";
     },
   },
 });

@@ -32,6 +32,9 @@
         <b-td>{{ book.price }}</b-td>
         <b-td text-alignment="center">{{ book.title }}</b-td>
         <b-td flex justify-content="evenly">
+          <b-button color="outline-primary" icon="bi:pencil-square" @click.prevent="book.id && editBook(book.id)">
+            Editar
+          </b-button>
           <b-button color="outline-danger" icon="bi:trash" @click.prevent="emit('remove', book)"> Apagar
           </b-button>
         </b-td>
@@ -48,6 +51,12 @@ const { toBrazilDateFormat } = useMyBooksStore()
 const props = defineProps<{
   books: Book[] | undefined
 }>()
+
+const { push } = useRouter()
+function editBook(id: number) {
+  if (!id) return
+  push(`/livro/editar/${id}`)
+}
 
 const emit = defineEmits<{
   (e: 'remove', book: Book): void,
