@@ -16,12 +16,13 @@ import org.junit.jupiter.api.*;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import static io.restassured.RestAssured.given;
 import static org.junit.jupiter.api.Assertions.*;
 
-@SpringBootTest(webEnvironment= SpringBootTest.WebEnvironment.DEFINED_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class BookControllerV1CorsTest extends AbstractIntegrationTest {
     private static TokenDTO tokenDto;
@@ -36,6 +37,8 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
         tokenDto = new TokenDTO();
 
         objectMapper = new ObjectMapper();
+        objectMapper.registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule());
+        objectMapper.disable(com.fasterxml.jackson.databind.SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
         objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 
         book = new BookDTO();
@@ -54,14 +57,14 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
         ).build();
         var content = given(validOriginSpecification)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
-                .body(book)
+                .body(objectMapper.writeValueAsString(book))
                 .when()
-                    .post()
+                .post()
                 .then()
-                .	statusCode(201)
+                .statusCode(201)
                 .extract()
-                    .body()
-                    .asString();
+                .body()
+                .asString();
 
         BookDTO createdPerson = objectMapper.readValue(content, BookDTO.class);
         book = createdPerson;
@@ -94,7 +97,7 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
                 .when()
                 .post()
                 .then()
-                .	statusCode(403)
+                .statusCode(403)
                 .extract()
                 .body()
                 .asString();
@@ -112,7 +115,7 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
                 .when()
                 .get("{id}")
                 .then()
-                .	statusCode(200)
+                .statusCode(200)
                 .extract()
                 .body()
                 .asString();
@@ -144,7 +147,7 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
                 .when()
                 .get("{id}")
                 .then()
-                .	statusCode(403)
+                .statusCode(403)
                 .extract()
                 .body()
                 .asString();
@@ -164,7 +167,7 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
                 .when()
                 .get()
                 .then()
-                .	statusCode(200)
+                .statusCode(200)
                 .extract()
                 .body()
                 .asString();
@@ -177,14 +180,14 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
         BookDTO firstBook = books.getFirst();
         assertNotNull(firstBook.getId());
         assertEquals("Craig Larman", firstBook.getAuthor());
-        assertEquals("1998-12-05 00:00:00", firstBook.getLaunchDate());
+        assertEquals(LocalDate.of(1998, 12, 5), firstBook.getLaunchDate());
         assertEquals(43.82, firstBook.getPrice());
         assertEquals("Agile and Iterative Development: A Manager’s Guide", firstBook.getTitle());
 
         BookDTO fourthBook = books.get(3);
         assertNotNull(fourthBook.getId());
         assertEquals("Mike Cohn", fourthBook.getAuthor());
-        assertEquals("2011-12-09 00:00:00", fourthBook.getLaunchDate());
+        assertEquals(LocalDate.of(2011, 12, 9), fourthBook.getLaunchDate());
         assertEquals(112.87, fourthBook.getPrice());
         assertEquals("Agile Estimating and Planning", fourthBook.getTitle());
     }
@@ -201,7 +204,7 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
                 .when()
                 .get()
                 .then()
-                .	statusCode(403)
+                .statusCode(403)
                 .extract()
                 .body()
                 .asString();
@@ -222,7 +225,7 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
                 .when()
                 .get("{id}")
                 .then()
-                .	statusCode(200)
+                .statusCode(200)
                 .extract()
                 .body()
                 .asString();
@@ -231,7 +234,7 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
 
 //        SET USER
         bookToBeAltered.setAuthor("Morgan Housel");
-        bookToBeAltered.setLaunchDate("2017-11-29 13:50:05.878000");
+        bookToBeAltered.setLaunchDate(LocalDate.of(2017, 11, 29));
         bookToBeAltered.setPrice(20.0);
         bookToBeAltered.setTitle("A Psicologia Financeira");
 
@@ -241,7 +244,7 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
                 .when()
                 .put()
                 .then()
-                .	statusCode(200) // Expected 200. Return 405
+                .statusCode(200) // Expected 200. Return 405
                 .extract()
                 .body()
                 .asString();
@@ -276,7 +279,7 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
                 .when()
                 .get("{id}")
                 .then()
-                .	statusCode(403)
+                .statusCode(403)
                 .extract()
                 .body()
                 .asString();
@@ -295,7 +298,7 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
                 .when()
                 .delete("{id}")
                 .then()
-                .	statusCode(204);
+                .statusCode(204);
     }
 
     @Test
@@ -309,6 +312,57 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
                 .when()
                 .delete("{id}")
                 .then()
-                .	statusCode(403);
+                .statusCode(403);
     }
+
+    @Test
+    @Order(11)
+    void countTest() {
+        {
+            validOriginSpecification = Specification.getSpecification(
+                    "/api/book/count",
+                    TestConfigs.ORIGIN_LOCAL_BACKEND,
+                    tokenDto.getAccessToken()
+            ).build();
+
+            var content = given(validOriginSpecification)
+                    .contentType(MediaType.APPLICATION_JSON_VALUE)
+                    .when()
+                    .get()
+                    .then()
+                    .statusCode(200)
+                    .extract()
+                    .body()
+                    .asString();
+
+            var count = Long.parseLong(content);
+
+            assertTrue(count > 0);
+            assertEquals(217, count);
+        }
+    }
+
+    @Test
+    @Order(12)
+    void countTestwithWrongOrigin() throws JsonProcessingException {
+        wrongOriginSpecification = Specification.getSpecification(
+                "/api/book/count",
+                TestConfigs.ORIGIN_NOT_ALLOWED,
+                tokenDto.getAccessToken()
+        ).build();
+
+        var content = given(wrongOriginSpecification)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .when()
+                .get()
+                .then()
+                .statusCode(403)
+                .extract()
+                .body()
+                .asString();
+
+        assertEquals("Invalid CORS request", content);
+    }
+
+
 }

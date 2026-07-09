@@ -71,8 +71,7 @@ public class PdfExporter implements PersonExporter {
 
         Map<String, Object> parameters = new HashMap<>();
         parameters.put("SUB_REPORT_DATA_SOURCE", subReportDataSource);
-        parameters.put("SUB_REPORT_DIR", path);
-        parameters.put("BOOK_SUB_REPORT", subReport);
+        parameters.put("SUB_REPORT_DIR", subReport);
         parameters.put("QR_CODE_IMAGE", qrCodeStream);
 
         JasperPrint jasperPrint = JasperFillManager.fillReport(mainReport, parameters, mainDataSource);

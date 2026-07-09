@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.util.Objects;
 @Entity
 @Table(name = "books")
@@ -19,8 +20,7 @@ public class Book implements Serializable {
     private String author;
 
     @Column(name = "launch_date", nullable = false, length = 80)
-    @Temporal(TemporalType.DATE)
-    private String launchDate;
+    private LocalDate launchDate;
 
     @Column(nullable = false)
     private Double price;
@@ -46,11 +46,11 @@ public class Book implements Serializable {
         this.author = author;
     }
 
-    public String getLaunchDate() {
+    public LocalDate getLaunchDate() {
         return launchDate;
     }
 
-    public void setLaunchDate(String launchDate) {
+    public void setLaunchDate(LocalDate launchDate) {
         this.launchDate = launchDate;
     }
 
@@ -74,11 +74,11 @@ public class Book implements Serializable {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         Book book = (Book) o;
-        return Objects.equals(getId(), book.getId()) && Objects.equals(getAuthor(), book.getAuthor()) && Objects.equals(getLaunchDate(), book.getLaunchDate()) && Objects.equals(getPrice(), book.getPrice()) && Objects.equals(getTitle(), book.getTitle());
+        return Objects.equals(id, book.id) && Objects.equals(author, book.author) && Objects.equals(launchDate, book.launchDate) && Objects.equals(price, book.price) && Objects.equals(title, book.title);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getId(), getAuthor(), getLaunchDate(), getPrice(), getTitle());
+        return Objects.hash(id, author, launchDate, price, title);
     }
 }

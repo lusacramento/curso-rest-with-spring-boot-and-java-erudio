@@ -79,6 +79,12 @@ public class BookController implements BookControllerDocs {
         return ResponseEntity.created(location).body(savedUser);
     }
 
+    @GetMapping(value = "count")
+    @Override
+    public Long count() {
+        return service.count();
+    }
+
     @PutMapping(
             consumes = {
                     MediaType.APPLICATION_JSON_VALUE,

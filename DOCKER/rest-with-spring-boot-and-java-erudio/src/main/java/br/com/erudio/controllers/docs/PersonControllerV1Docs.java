@@ -113,6 +113,25 @@ public interface PersonControllerV1Docs {
             @PathVariable("id") Long id,
             HttpServletRequest request
     );
+    @Operation(summary = "Count people",
+            description = "Counts",
+            tags = "People",
+            responses = {
+                    @ApiResponse(description = "Success",
+                            responseCode = "200",
+                            content = {
+                                    @Content(
+                                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                            array = @ArraySchema(schema = @Schema(implementation = PersonDTOV1.class))
+                                    )
+                            }
+                    ),
+                    @ApiResponse(description = "Bad Request", responseCode = "400", content = @Content),
+                    @ApiResponse(description = "Unauthorized", responseCode = "401", content = @Content),
+                    @ApiResponse(description = "Internal Server Error", responseCode = "500", content = @Content)
+            }
+    )
+    Long count();
 
     @Operation(summary = "Adds a new person",
             description = "Add a new person",

@@ -477,4 +477,11 @@ class PersonServiceV1Test {
         assertEquals("Address Test7", personSeven.getAddress());
         assertEquals("Female", personSeven.getGender());
     }
+
+    @Test
+    void countTest(){
+        when(repository.count()).thenReturn(9L);
+        var count = service.count();
+        assertEquals(9, count);
+    }
 }

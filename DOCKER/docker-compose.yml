@@ -21,7 +21,6 @@ services:
     image: lusacramento/rest-with-spring-boot-erudio:latest
 
     restart: always
-    build: ./rest-with-spring-boot-and-java-erudio
     working_dir: /rest-with-spring-boot-and-java-erudio
     environment:
       TZ: ${TZ}
@@ -51,6 +50,20 @@ services:
       - db
     networks:
       - erudio-network
+
+  portainer:
+    image: portainer/portainer-ce:latest
+    restart: always
+    ports:
+      - 9000:9000
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - partainer_data:/data
+    networks:
+      - erudio-network
+
+volumes:
+  partainer_data:
     
 networks:
   erudio-network:

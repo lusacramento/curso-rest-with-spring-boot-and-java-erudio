@@ -6,6 +6,7 @@ import br.com.erudio.utils.mocks.MockBook;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import static br.com.erudio.mapper.ObjectMapper.parseListObjects;
@@ -25,7 +26,7 @@ public class ObjectMapperBookTests {
         BookDTO output = parseObject(inputObject.mockEntity(), BookDTO.class);
         assertEquals(Long.valueOf(0L), output.getId());
         assertEquals("Franz Fanon - 0", output.getAuthor());
-        assertEquals("2020-11-29 13:50:05.878000", output.getLaunchDate());
+        assertEquals(LocalDate.of(2020, 11, 29), output.getLaunchDate());
         assertEquals(65.10, output.getPrice());
         assertEquals("Peau noire, masques blancs - 0 edition", output.getTitle());
     }
@@ -37,7 +38,7 @@ public class ObjectMapperBookTests {
 
         assertEquals(Long.valueOf(0L), outputZero.getId());
         assertEquals("Franz Fanon - 0", outputZero.getAuthor());
-        assertEquals("2020-11-29 13:50:05.878000", outputZero.getLaunchDate());
+        assertEquals(LocalDate.of(2020, 11, 29), outputZero.getLaunchDate());
         assertEquals(65.10, outputZero.getPrice());
         assertEquals("Peau noire, masques blancs - 0 edition", outputZero.getTitle());
 
@@ -45,7 +46,7 @@ public class ObjectMapperBookTests {
 
         assertEquals(Long.valueOf(7L), outputSeven.getId());
         assertEquals("Franz Fanon - 7", outputSeven.getAuthor());
-        assertEquals("2020-11-29 13:50:05.878000", outputSeven.getLaunchDate());
+        assertEquals(LocalDate.of(2020, 11, 29), outputSeven.getLaunchDate());
         assertEquals(65.10, outputSeven.getPrice());
         assertEquals("Peau noire, masques blancs - 7 edition", outputSeven.getTitle());
 
@@ -53,7 +54,7 @@ public class ObjectMapperBookTests {
 
         assertEquals(Long.valueOf(12L), outputTwelve.getId());
         assertEquals("Franz Fanon - 12", outputTwelve.getAuthor());
-        assertEquals("2020-11-29 13:50:05.878000", outputTwelve.getLaunchDate());
+        assertEquals(LocalDate.of(2020, 11, 29), outputTwelve.getLaunchDate());
         assertEquals(65.10, outputTwelve.getPrice());
         assertEquals("Peau noire, masques blancs - 12 edition", outputTwelve.getTitle());
     }
@@ -63,7 +64,7 @@ public class ObjectMapperBookTests {
         Book output = parseObject(inputObject.mockDTO(), Book.class);
         assertEquals(Long.valueOf(0L), output.getId());
         assertEquals("Franz Fanon - 0", output.getAuthor());
-        assertEquals("2020-11-29 13:50:05.878000", output.getLaunchDate());
+        assertEquals(LocalDate.of(2020, 11, 29), output.getLaunchDate());
         assertEquals(65.10, output.getPrice());
         assertEquals("Peau noire, masques blancs - 0 edition", output.getTitle());
     }
@@ -75,7 +76,7 @@ public class ObjectMapperBookTests {
 
         assertEquals(Long.valueOf(0L), outputZero.getId());
         assertEquals("Franz Fanon - 0", outputZero.getAuthor());
-        assertEquals("2020-11-29 13:50:05.878000", outputZero.getLaunchDate());
+        assertEquals(LocalDate.of(2020, 11, 29), outputZero.getLaunchDate());
         assertEquals(65.10, outputZero.getPrice());
         assertEquals("Peau noire, masques blancs - 0 edition", outputZero.getTitle());
 
@@ -83,7 +84,7 @@ public class ObjectMapperBookTests {
 
         assertEquals(Long.valueOf(7L), outputSeven.getId());
         assertEquals("Franz Fanon - 7", outputSeven.getAuthor());
-        assertEquals("2020-11-29 13:50:05.878000", outputSeven.getLaunchDate());
+        assertEquals(LocalDate.of(2020, 11, 29), outputSeven.getLaunchDate());
         assertEquals(65.1, outputSeven.getPrice());
         assertEquals("Peau noire, masques blancs - 7 edition", outputSeven.getTitle());
 
@@ -91,7 +92,7 @@ public class ObjectMapperBookTests {
 
         assertEquals(Long.valueOf(12L), outputTwelve.getId());
         assertEquals("Franz Fanon - 12", outputTwelve.getAuthor());
-        assertEquals("2020-11-29 13:50:05.878000", outputTwelve.getLaunchDate());
+        assertEquals(LocalDate.of(2020, 11, 29), outputTwelve.getLaunchDate());
         assertEquals(65.1, outputTwelve.getPrice());
         assertEquals("Peau noire, masques blancs - 12 edition", outputTwelve.getTitle());
     }

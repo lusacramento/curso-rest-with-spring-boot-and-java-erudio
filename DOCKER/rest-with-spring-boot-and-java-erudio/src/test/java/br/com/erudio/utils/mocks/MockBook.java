@@ -3,6 +3,7 @@ package br.com.erudio.utils.mocks;
 import br.com.erudio.data.dto.BookDTO;
 import br.com.erudio.model.Book;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,7 +37,7 @@ public class MockBook {
         Book book = new Book();
         book.setId(number.longValue());
         book.setAuthor("Franz Fanon - " + number);
-        book.setLaunchDate("2020-11-29 13:50:05.878000");
+        book.setLaunchDate(LocalDate.of(2020, 11, 29));
         book.setPrice(65.10);
         book.setTitle("Peau noire, masques blancs - " + number + " edition");
         return book;
@@ -46,7 +47,7 @@ public class MockBook {
         BookDTO book = new BookDTO();
         book.setId(number.longValue());
         book.setAuthor("Franz Fanon - " + number);
-        book.setLaunchDate("2020-11-29 13:50:05.878000");
+        book.setLaunchDate(LocalDate.of(2020, 11, 29));
         book.setPrice(65.10 + number);
         book.setTitle("Peau noire, masques blancs - " + number + " edition");
         return book;

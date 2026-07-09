@@ -59,6 +59,11 @@ public class PersonServiceV1 {
         return buildPagedModel(pageable, people);
     }
 
+    public long count(){
+        logger.info("Counting people...");
+        return repository.count();
+    }
+
     public PagedModel<EntityModel<PersonDTOV1>> findByName(String firstName, Pageable pageable){
         logger.info("Finding people...");
 
