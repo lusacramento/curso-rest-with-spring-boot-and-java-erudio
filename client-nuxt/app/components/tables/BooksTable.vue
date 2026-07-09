@@ -17,6 +17,9 @@
         <b-th scope="col" text-alignment="center">
           Título
         </b-th>
+        <b-th scope="col" text-alignment="center">
+          Ações
+        </b-th>
       </b-tr>
     </b-thead>
     <b-tbody>
@@ -24,11 +27,14 @@
         <b-th scope="row" text-alignment="center">
           {{ book.id }}
         </b-th>
-
         <b-td>{{ book.author }}</b-td>
         <b-td>{{ toBrazilDateFormat(book.launchDate) }}</b-td>
         <b-td>{{ book.price }}</b-td>
         <b-td text-alignment="center">{{ book.title }}</b-td>
+        <b-td flex justify-content="evenly">
+          <b-button color="outline-danger" icon="bi:trash" @click.prevent="emit('remove', book)"> Apagar
+          </b-button>
+        </b-td>
       </b-tr>
     </b-tbody>
   </b-table>
@@ -41,5 +47,9 @@ const { toBrazilDateFormat } = useMyBooksStore()
 
 const props = defineProps<{
   books: Book[] | undefined
+}>()
+
+const emit = defineEmits<{
+  (e: 'remove', book: Book): void,
 }>()
 </script>
