@@ -1,11 +1,13 @@
 <template>
-  <Container>
-    <UserRegisterForm />
-    <b-div text-alignment="center">
-      <b-div margin="2">
-        <NuxtLink to="/entrar">Já é cadastrado?</NuxtLink>
-      </b-div>
-    </b-div>
+  <Container flex justify-content="center" align-items="center" class="h-100">
+    <Row>
+      <Col col=12>
+      <UserRegisterForm />
+      </Col>
+      <Col col="12" text-alignment="center" margin="y-1">
+      <NuxtLink to="/entrar">Já é cadastrado?</NuxtLink>
+      </Col>
+    </Row>
   </Container>
 </template>
 

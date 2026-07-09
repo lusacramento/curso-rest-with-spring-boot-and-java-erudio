@@ -1,10 +1,10 @@
 <template>
-  <Container flex justify-content="around" align-content="center">
-    <b-div class="count-items" border padding="5" @click="redirect('people')">
-      {{ numPeople }} Pessoas
+  <Container flex justify-content="around" text-alignment="center">
+    <b-div class="count-items" border align-content="center" @click="redirect('people')">
+      <b>{{ numPeople }}</b><br>Pessoas
     </b-div>
-    <b-div class="count-items" border padding="5" @click="redirect('books')">
-      {{ numBooks }} Livros
+    <b-div class="count-items" border align-content="center" @click="redirect('books')">
+      <b>{{ numBooks }}</b><br>Livros
     </b-div>
   </Container>
 </template>
@@ -22,8 +22,15 @@ function redirect(page: 'people' | 'books') {
 </script>
 
 <style scoped>
+.count-items {
+  width: 400px !important;
+  height: 400px !important;
+  font-size: 2.5rem
+}
+
 .count-items:hover {
   background-color: cadetblue;
   color: aliceblue;
+  cursor: pointer;
 }
 </style>

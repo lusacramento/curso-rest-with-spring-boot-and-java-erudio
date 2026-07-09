@@ -1,14 +1,20 @@
 <template>
-  <Container>
-    <UserLoginForm />
-    <b-div text-alignment="center">
-      <b-div margin="2">
-        <NuxtLink to="/cadastrar">Não é cadastrado?</NuxtLink>
-      </b-div>
-      <b-div margin="2">
-        <NuxtLink to="/#">Esqueceu a senha?</NuxtLink>
-      </b-div>
-    </b-div>
+  <Container flex justify-content="center" align-items="center" class="h-100">
+    <Row>
+      <Col col="12">
+      <UserLoginForm />
+      </Col>
+      <Col col=12 text-alignment="center" margin="y-1">
+      <NuxtLink to="/cadastrar">Não é cadastrado?</NuxtLink>
+      </Col>
+      <Col col="12" text-alignment="center" margin="y-1">
+      <NuxtLink to="/#">Esqueceu a senha?</NuxtLink>
+      </Col>
+    </Row>
+    <Row>
+      <Col>
+      </Col>
+    </Row>
   </Container>
 </template>
 

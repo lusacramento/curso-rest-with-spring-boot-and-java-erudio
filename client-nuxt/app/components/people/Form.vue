@@ -27,11 +27,11 @@
     </BFormSelect>
     <BFormControl margin="b-3">
       <BFormLabel>Url de Perfil</BFormLabel>
-      <BFormInput v-model="person.profileUrl" type="text" />
+      <BFormInput v-model="person.profileUrl" type="text" placeholder="Digite uma url do seu perfil" />
     </BFormControl>
     <BFormControl margin="b-3">
       <BFormLabel>Url de foto</BFormLabel>
-      <BFormInput v-model="person.photoUrl" type="text" />
+      <BFormInput v-model="person.photoUrl" type="text" placeholder="Digite uma url de sua foto" />
     </BFormControl>
     <BFormCheck switch>
       <BFormCheckInput v-model="person.enabled" />
