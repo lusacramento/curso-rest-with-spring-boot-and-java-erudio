@@ -21,13 +21,13 @@ definePageMeta({
 
 const { toast, set, show } = useToast()
 
+const { findAll, remove, getPrevPage, getNextPage } = useMyBooksStore()
 await useAsyncData('fetch-books', async () => {
   await findAll()
   return true
 })
 
 const { books, isSomeElements, pageable, page } = storeToRefs(useMyBooksStore())
-const { findAll, remove, getPrevPage, getNextPage } = useMyBooksStore()
 
 onMounted(() => {
   if (toast.value.content && !toast.value.show) show()
