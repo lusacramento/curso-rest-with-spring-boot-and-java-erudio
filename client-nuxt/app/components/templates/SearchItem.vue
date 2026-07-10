@@ -8,7 +8,7 @@
         <BIcon icon="bi:search" margin="2" />
       </BInputGroupText>
       <BFormInput v-model="firstNameSearch" class="people-header-item" type="text" placeholder="Primeiro Nome..."
-        @update:model-value="findByName()" />
+        @update:model-value="update()" />
     </BInputGroup>
   </BForm>
 </template>
@@ -17,6 +17,12 @@
 const { firstNameSearch } = storeToRefs(useMyPeopleStore())
 
 const { findByName } = useMyPeopleStore()
+const { pageable } = storeToRefs(useMyPeopleStore())
+
+function update() {
+  pageable.value.page = 0
+  findByName()
+}
 
 
 </script>
