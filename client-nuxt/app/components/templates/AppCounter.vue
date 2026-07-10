@@ -17,7 +17,7 @@ const props = defineProps<{
 
 const { push } = useRouter()
 function redirect(page: 'people' | 'books') {
-  return page === 'people' ? push('/pessoas') : push('/books')
+  return page === 'people' ? push('/pessoas') : push('/livros')
 }
 </script>
 

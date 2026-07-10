@@ -1,14 +1,14 @@
 <template>
   <div>
-    <span>Não há pessoas cadastradas!</span>
-    <PeopleHeader />
+    <TemplatesListHeader />
     <b-div v-if="!isSomeElements" text-alignment="center" margin="5">
       <span>Não foram encontrados registros</span>
     </b-div>
     <b-div v-else text-alignment="center">
-      <PeopleTable :people="people" @remove="removePerson" @disable="disablePerson" @report="getReport" />
-      <PeoplePagination />
-      <PeopleExportPage margin="y-2" @export="exportPage" />
+      <TablesPeopleTable :people="people" @remove="removePerson" @disable="disablePerson" @report="getReport" />
+      <TemplatesListPagination v-if="page" :page="page" :is-some-elements="isSomeElements" :get-prev-page="getPrevPage"
+        :get-next-page="getNextPage" />
+      <TemplatesExportPage margin="y-2" @export="exportPage" />
     </b-div>
   </div>
 </template>
@@ -20,7 +20,6 @@ definePageMeta({
 })
 
 const { findAll } = useMyPeopleStore()
-import PeopleHeader from '~/components/people/PeopleHeader.vue'
 import { Messages } from '~~/enums/Messages'
 import type { Person } from '~~/types/Person'
 
@@ -29,9 +28,9 @@ await useAsyncData('fetch-people', async () => {
   return true
 })
 
-const { people, firstNameSearch, isSomeElements } = storeToRefs(useMyPeopleStore())
+const { people, firstNameSearch, isSomeElements, pageable, page } = storeToRefs(useMyPeopleStore())
 
-const { remove, disable } = useMyPeopleStore()
+const { remove, disable, getPrevPage, getNextPage } = useMyPeopleStore()
 const { toast, set, show } = useToast()
 
 onMounted(() => {
@@ -114,7 +113,11 @@ async function disablePerson(person: Person) {
     }
   }
 }
-</script>
+
+provide('pagination_context', {
+  pageable, // Passa a referência reativa da propriedade
+  findAll: findAll
+})</script>
 
 <style scoped>
 span {

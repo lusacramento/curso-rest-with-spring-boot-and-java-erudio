@@ -1,6 +1,8 @@
 <template>
-  <TemplatesAppNav />
-  <TemplatesAppTitle />
+  <div>
+    <TemplatesAppNav />
+    <TemplatesAppTitle />
+  </div>
 </template>
 
 <script setup lang="ts">

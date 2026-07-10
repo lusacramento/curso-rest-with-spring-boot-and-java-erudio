@@ -2,7 +2,7 @@
   <Container>
     <Row v-show="person">
       <Col>
-      <PeopleForm :person="person" @save="fetchSave" />
+      <FormsPersonForm :person="person" @save="fetchSave" />
       </Col>
     </Row>
 

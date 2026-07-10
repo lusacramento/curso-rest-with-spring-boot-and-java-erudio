@@ -42,34 +42,28 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
         const elements = state.data?.page?.totalElements;
         return elements > 0 ? true : false;
       }
+      return false;
     },
   },
 
   actions: {
     async getCount() {
-      const url = useRoutesApi().people.count;
+      const { personMappings, getFetchOptions } = useRoutesApi();
+
+      const url = personMappings.count;
       try {
-        this.numPeople = await $fetch<number>(url, {
-          method: "GET",
-          headers: {
-            authorization: useMyUserStore().getTokenWithBearer(),
-          },
-        });
+        this.numPeople = await $fetch<number>(url, getFetchOptions("GET"));
       } catch (error) {
         console.error(error);
       }
     },
 
     async findAll() {
-      const { people, query } = useRoutesApi();
-      const url = `${people.person}?${query(this.pageable)}`;
+      const { personMappings, query, getFetchOptions } = useRoutesApi();
+      const url = `${personMappings.person}?${query(this.pageable)}`;
+
       try {
-        this.data = await $fetch<Data>(url, {
-          method: "GET",
-          headers: {
-            authorization: useMyUserStore().getTokenWithBearer(),
-          },
-        });
+        this.data = await $fetch<Data>(url, getFetchOptions("GET"));
       } catch (error) {
         console.error(error);
       }
@@ -82,14 +76,11 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
         return;
       }
 
+      const { personMappings, getFetchOptions } = useRoutesApi();
+
       try {
-        const url = `${useRoutesApi().people.person}/${id}`;
-        const person = await $fetch<Person>(url, {
-          method: "GET",
-          headers: {
-            authorization: useMyUserStore().getTokenWithBearer(),
-          },
-        });
+        const url = `${personMappings.person}/${id}`;
+        const person = await $fetch<Person>(url, getFetchOptions("GET"));
         this.person = person;
       } catch (error: any) {
         throw new Error(error.message);
@@ -97,32 +88,28 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
     },
 
     async findByName() {
-      const { findByName } = useRoutesApi().people;
-      const { query } = useRoutesApi();
-      const url = `${findByName}/${this.firstNameSearch}?${query(this.pageable)}`;
+      if (this.firstNameSearch === "") {
+        this.pageable.page === 0;
+        this.findAll();
+        return;
+      }
+
+      const { personMappings, query, getFetchOptions } = useRoutesApi();
+      const url = `${personMappings.findByName}/${this.firstNameSearch}?${query(this.pageable)}`;
 
       try {
-        this.data = await $fetch<Data>(url, {
-          method: "GET",
-          headers: {
-            authorization: useMyUserStore().getTokenWithBearer(),
-          },
-        });
+        this.data = await $fetch<Data>(url, getFetchOptions("GET"));
         return "ok";
       } catch (error) {}
     },
 
     async create() {
-      const url = useRoutesApi().people.person;
+      const { personMappings, getFetchOptions } = useRoutesApi();
+
+      const url = personMappings.person;
 
       try {
-        await $fetch(url, {
-          method: "POST",
-          body: this.person,
-          headers: {
-            authorization: useMyUserStore().getTokenWithBearer(),
-          },
-        });
+        await $fetch(url, getFetchOptions("POST", this.person));
 
         this.resetPersonToDefaultValues();
         return "ok";
@@ -136,15 +123,10 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
       if (!url) return;
 
       const method = this.person._links?.update.type;
+      const { getFetchOptions } = useRoutesApi();
 
       try {
-        await $fetch(url, {
-          method: method,
-          body: this.person,
-          headers: {
-            authorization: useMyUserStore().getTokenWithBearer(),
-          },
-        });
+        if (method) await $fetch(url, getFetchOptions(method, this.person));
         return "ok";
       } catch (error: any) {
         throw new Error(error.message);
@@ -152,13 +134,12 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
     },
 
     async remove(id: number, link: LinkProps) {
+      const url = link.href;
+      const method = link.type;
+      const { getFetchOptions } = useRoutesApi();
+
       try {
-        await $fetch(link.href, {
-          method: link.type,
-          headers: {
-            authorization: useMyUserStore().getTokenWithBearer(),
-          },
-        });
+        if (method) await $fetch(url, getFetchOptions(method));
         this.removePersonOnStorage(id);
         return "ok";
       } catch (error: any) {
@@ -167,13 +148,12 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
     },
 
     async disable(id: number, link: LinkProps) {
+      const url = link.href;
+      const method = link.type;
+      const { getFetchOptions } = useRoutesApi();
+
       try {
-        await $fetch(link.href, {
-          method: link.type,
-          headers: {
-            authorization: useMyUserStore().getTokenWithBearer(),
-          },
-        });
+        if (method) await $fetch(url, getFetchOptions(method));
         this.disablePersonOnStorage(id);
         return "ok";
       } catch (error: any) {
@@ -182,15 +162,14 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
     },
 
     async getReport(id: number) {
-      const url = `${useRoutesApi().people.export}/${id}`;
+      const { personMappings, getFetchOptions } = useRoutesApi();
+      const url = `${personMappings.export}/${id}`;
+
       try {
-        const response = await $fetch<Blob>(url, {
-          method: "GET",
-          headers: {
-            authorization: useMyUserStore().getTokenWithBearer(),
-            accept: FileTypes.PDF,
-          },
-        });
+        const response = await $fetch<Blob>(
+          url,
+          getFetchOptions("GET", undefined, FileTypes.PDF),
+        );
 
         if (import.meta.client) {
           const blobUrl = window.URL.createObjectURL(response);
@@ -203,18 +182,14 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
     },
 
     async exportPage() {
-      const { exportPage } = useRoutesApi().people;
-      const { query } = useRoutesApi();
-      const url = `${exportPage}?${query(this.pageable)}`;
+      const { personMappings, query, getFetchOptions } = useRoutesApi();
+      const url = `${personMappings.exportPage}?${query(this.pageable)}`;
 
       try {
-        const response = await $fetch<Blob>(url, {
-          method: "GET",
-          headers: {
-            authorization: useMyUserStore().getTokenWithBearer(),
-            accept: FileTypes.PDF,
-          },
-        });
+        const response = await $fetch<Blob>(
+          url,
+          getFetchOptions("GET", undefined, FileTypes.PDF),
+        );
 
         if (import.meta.client) {
           const blobUrl = window.URL.createObjectURL(response);
@@ -236,7 +211,6 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
 
     removePersonOnStorage(id: number) {
       const index = this.findIndexByIdOnStorage(id);
-      console.log(index);
       if (index !== undefined && index > -1)
         this.data?._embedded.people?.splice(index, 1);
     },

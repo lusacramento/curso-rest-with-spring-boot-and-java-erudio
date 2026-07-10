@@ -6,13 +6,13 @@
       <NavbarCollapse>
         <NavbarNavList margin="e-auto b-2 b-lg-0">
           <NavItemDropdown v-if="credentials.authenticated">
-            <NavItemDropdownToggle>Recursos</NavItemDropdownToggle>
+            <NavItemDropdownToggle class="cursor-pointer">Recursos</NavItemDropdownToggle>
             <DropdownMenu>
-              <DropdownItem to="#">
+              <DropdownItem to="/pessoas">
                 Pessoas
               </DropdownItem>
               <DropdownItemDivider />
-              <DropdownItem to="#">Livros</DropdownItem>
+              <DropdownItem to="/livros">Livros</DropdownItem>
             </DropdownMenu>
           </NavItemDropdown>
         </NavbarNavList>
@@ -28,7 +28,7 @@
             </NavLink>
           </NavItem>
           <NavItem>
-            <NavLink v-if="credentials.authenticated" class="nav-link custom-logout-link" @click.prevent="handleLogout">
+            <NavLink v-if="credentials.authenticated" class="nav-link cursor-pointer" @click.prevent="handleLogout">
               Sair
             </NavLink>
           </NavItem>
@@ -55,7 +55,7 @@ async function handleLogout() {
 }
 </script>
 <style scoped>
-.custom-logout-link {
+.cursor-pointer {
   cursor: pointer;
   user-select: none;
   display: block;
