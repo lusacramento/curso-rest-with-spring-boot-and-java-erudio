@@ -29,11 +29,13 @@ export const useMyBooksStore = defineStore("myBooksStore", {
 
   getters: {
     books: (state) => state.data?._embedded?.books ?? [],
+    page: (state) => state.data?.page,
     isSomeElements: (state) => {
       if (state.data?.page !== undefined) {
         const elements = state.data?.page?.totalElements;
         return elements > 0 ? true : false;
       }
+      return false;
     },
   },
 
@@ -178,6 +180,16 @@ export const useMyBooksStore = defineStore("myBooksStore", {
       }
 
       return dataObj.toISOString().split("T")[0] ?? "";
+    },
+
+    getPrevPage() {
+      this.pageable.page--;
+      this.findAll();
+    },
+
+    getNextPage() {
+      this.pageable.page++;
+      this.findAll();
     },
   },
 });

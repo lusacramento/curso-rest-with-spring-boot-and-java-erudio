@@ -6,7 +6,8 @@
     </b-div>
     <b-div v-else text-alignment="center">
       <TablesPeopleTable :people="people" @remove="removePerson" @disable="disablePerson" @report="getReport" />
-      <PeoplePagination />
+      <TemplatesListPagination v-if="page" :page="page" :is-some-elements="isSomeElements" :get-prev-page="getPrevPage"
+        :get-next-page="getNextPage" />
       <TemplatesExportPage margin="y-2" @export="exportPage" />
     </b-div>
   </div>
@@ -27,9 +28,9 @@ await useAsyncData('fetch-people', async () => {
   return true
 })
 
-const { people, firstNameSearch, isSomeElements, pageable } = storeToRefs(useMyPeopleStore())
+const { people, firstNameSearch, isSomeElements, pageable, page } = storeToRefs(useMyPeopleStore())
 
-const { remove, disable } = useMyPeopleStore()
+const { remove, disable, getPrevPage, getNextPage } = useMyPeopleStore()
 const { toast, set, show } = useToast()
 
 onMounted(() => {

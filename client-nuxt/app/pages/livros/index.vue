@@ -3,6 +3,8 @@
     <TemplatesListHeader />
     <b-div text-alignment="center">
       <TablesBooksTable :books="books" @remove="removeBook" />
+      <TemplatesListPagination v-if="page" :page="page" :is-some-elements="isSomeElements" :get-prev-page="getPrevPage"
+        :get-next-page="getNextPage" />
     </b-div>
   </div>
 </template>
@@ -16,7 +18,6 @@ definePageMeta({
   middleware: ['auth']
 })
 
-const { findAll, remove } = useMyBooksStore()
 
 const { toast, set, show } = useToast()
 
@@ -25,7 +26,8 @@ await useAsyncData('fetch-books', async () => {
   return true
 })
 
-const { books, isSomeElements, pageable } = storeToRefs(useMyBooksStore())
+const { books, isSomeElements, pageable, page } = storeToRefs(useMyBooksStore())
+const { findAll, remove, getPrevPage, getNextPage } = useMyBooksStore()
 
 onMounted(() => {
   if (toast.value.content && !toast.value.show) show()

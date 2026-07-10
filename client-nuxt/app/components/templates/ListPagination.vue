@@ -2,7 +2,7 @@
   <nav aria-label="Page navigation" v-show="isSomeElements">
     <Pagination flex justify-content=center>
       <PageItem>
-        <PageLink aria-label="Previous" :disabled="page?.number === 0" @click.prevent="getPrevPage()"
+        <PageLink aria-label="Previous" :disabled="page?.number === 0" @click.prevent="props.getPrevPage()"
           class="cursor-pointer">
           <span aria-hidden="true">&laquo;</span>
         </PageLink>
@@ -12,7 +12,7 @@
       </PageItem>
       <PageItem>
         <PageLink class="cursor-pointer" aria-label="Next" :disabled="page?.number === pages"
-          @click.prevent="getNextPage()">
+          @click.prevent="props.getNextPage()">
           <span aria-hidden="true">&raquo;</span>
         </PageLink>
       </PageItem>
@@ -24,23 +24,24 @@
 </template>
 
 <script lang="ts" setup>
-const { page, isSomeElements } = storeToRefs(useMyPeopleStore())
-const { getPrevPage, getNextPage } = useMyPeopleStore()
+import type { Page } from '~~/types/Page';
+
+const props = defineProps<{
+  page: Page,
+  isSomeElements: boolean
+  getPrevPage: Function,
+  getNextPage: Function
+}>()
 
 const number = computed(() => {
-  const currentPage = page.value?.number
+  const currentPage = props.page.number
   return currentPage !== undefined ? currentPage + 1 : 1
 })
 
 const pages = computed(() => {
-  const totalPages = page.value?.totalPages
+  const totalPages = props.page.totalPages
   return totalPages !== undefined ? totalPages - 1 : 0
 })
-
-// const isSomeElements = computed(() => {
-//   const elements = page.value?.totalElements
-//   return (elements !== undefined && elements > 0) ? true : false
-// })
 </script>
 <style>
 .cursor-pointer {
