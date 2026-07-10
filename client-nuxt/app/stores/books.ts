@@ -41,29 +41,22 @@ export const useMyBooksStore = defineStore("myBooksStore", {
 
   actions: {
     async getCount() {
-      const url = useRoutesApi().books.count;
+      const { bookMappings, getFetchOptions } = useRoutesApi();
+
+      const url = bookMappings.count;
       try {
-        this.numBooks = await $fetch<number>(url, {
-          method: "GET",
-          headers: {
-            authorization: useMyUserStore().getTokenWithBearer(),
-          },
-        });
+        this.numBooks = await $fetch<number>(url, getFetchOptions("GET"));
       } catch (error) {
         console.error(error);
       }
     },
 
     async findAll() {
-      const { books, query } = useRoutesApi();
-      const url = `${books.book}?${query(this.pageable)}`;
+      const { bookMappings, query, getFetchOptions } = useRoutesApi();
+      const url = `${bookMappings.book}?${query(this.pageable)}`;
+
       try {
-        this.data = await $fetch<Data>(url, {
-          method: "GET",
-          headers: {
-            authorization: useMyUserStore().getTokenWithBearer(),
-          },
-        });
+        this.data = await $fetch<Data>(url, getFetchOptions("GET"));
       } catch (error) {
         console.error(error);
       }
@@ -76,14 +69,11 @@ export const useMyBooksStore = defineStore("myBooksStore", {
         return;
       }
 
+      const { bookMappings, getFetchOptions } = useRoutesApi();
+
       try {
-        const url = `${useRoutesApi().books.book}/${id}`;
-        const book = await $fetch<Book>(url, {
-          method: "GET",
-          headers: {
-            authorization: useMyUserStore().getTokenWithBearer(),
-          },
-        });
+        const url = `${bookMappings.book}/${id}`;
+        const book = await $fetch<Book>(url, getFetchOptions("GET"));
         this.book = book;
       } catch (error: any) {
         throw new Error(error.message);
@@ -92,17 +82,11 @@ export const useMyBooksStore = defineStore("myBooksStore", {
 
     async create() {
       this.book.launchDate = this.toUniversalDateFormat(this.book.launchDate);
-
-      const url = useRoutesApi().books.book;
+      const { bookMappings, getFetchOptions } = useRoutesApi();
+      const url = bookMappings.book;
 
       try {
-        await $fetch(url, {
-          method: "POST",
-          body: this.book,
-          headers: {
-            authorization: useMyUserStore().getTokenWithBearer(),
-          },
-        });
+        await $fetch(url, getFetchOptions("POST", this.book));
 
         this.resetBookToDefaultValues();
         return "ok";
@@ -118,15 +102,10 @@ export const useMyBooksStore = defineStore("myBooksStore", {
       if (!url) return;
 
       const method = this.book._links?.update.type;
+      const { getFetchOptions } = useRoutesApi();
 
       try {
-        await $fetch(url, {
-          method: method,
-          body: this.book,
-          headers: {
-            authorization: useMyUserStore().getTokenWithBearer(),
-          },
-        });
+        if (method) await $fetch(url, getFetchOptions(method, this.book));
         return "ok";
       } catch (error: any) {
         throw new Error(error.message);
@@ -134,13 +113,12 @@ export const useMyBooksStore = defineStore("myBooksStore", {
     },
 
     async remove(id: number, link: LinkProps) {
+      const url = link.href;
+      const method = link.type;
+      const { getFetchOptions } = useRoutesApi();
+
       try {
-        await $fetch(link.href, {
-          method: link.type,
-          headers: {
-            authorization: useMyUserStore().getTokenWithBearer(),
-          },
-        });
+        if (method) await $fetch(url, getFetchOptions(method));
         this.removeBookonOnStorage(id);
         return "ok";
       } catch (error: any) {
