@@ -8,11 +8,11 @@
           <NavItemDropdown v-if="credentials.authenticated">
             <NavItemDropdownToggle>Recursos</NavItemDropdownToggle>
             <DropdownMenu>
-              <DropdownItem to="#">
+              <DropdownItem to="/pessoas">
                 Pessoas
               </DropdownItem>
               <DropdownItemDivider />
-              <DropdownItem to="#">Livros</DropdownItem>
+              <DropdownItem to="/livros">Livros</DropdownItem>
             </DropdownMenu>
           </NavItemDropdown>
         </NavbarNavList>
