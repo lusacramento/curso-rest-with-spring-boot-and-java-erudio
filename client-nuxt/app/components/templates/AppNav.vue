@@ -16,8 +16,8 @@
             </DropdownMenu>
           </NavItemDropdown>
           <NavItem v-if="credentials.authenticated">
-            <NavLink to="/configuracoes">
-              Configurações
+            <NavLink to="/arquivos">
+              Arquivos
             </NavLink>
           </NavItem>
         </NavbarNavList>
