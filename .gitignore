@@ -53,3 +53,6 @@ target/
 
 # Docker
 data_db/
+
+#uploads dir
+/uploads
