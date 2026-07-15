@@ -48,6 +48,7 @@ public class AuthService {
         if (user == null) throw new UsernameNotFoundException("Username " + credentials.getUsername() + "not found!");
 
         var token = tokenProvider.createAccessToken(
+                user.getId(),
                 credentials.getUsername(),
                 user.getRoles()
         );

@@ -42,6 +42,15 @@ public class JwtTokenProvider {
         algorithm = Algorithm.HMAC256(secretKey.getBytes());
     }
 
+    public TokenDTO createAccessToken(Long idUser,String username, List<String> roles) {
+        Date now = new Date();
+        Date validity = getValidity();
+        String accessToken = getAccessToken(username, roles, now, validity);
+        String refreshToken = getRefreshToken(username, roles, now);
+
+        return new TokenDTO(idUser, username, true, now, validity, accessToken, refreshToken);
+    }
+
     public TokenDTO createAccessToken(String username, List<String> roles) {
         Date now = new Date();
         Date validity = getValidity();

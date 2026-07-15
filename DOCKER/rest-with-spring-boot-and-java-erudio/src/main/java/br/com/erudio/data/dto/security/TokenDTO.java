@@ -8,6 +8,7 @@ public class TokenDTO implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
+    private Long idUser;
     private String username;
     private Boolean authenticated;
     private Date created;
@@ -18,6 +19,16 @@ public class TokenDTO implements Serializable {
     public TokenDTO() {
     }
 
+    public TokenDTO(Long idUser, String username, Boolean authenticated, Date created, Date expiration, String accessToken, String refreshToken) {
+        this.idUser = idUser;
+        this.username = username;
+        this.authenticated = authenticated;
+        this.created = created;
+        this.expiration = expiration;
+        this.accessToken = accessToken;
+        this.refreshToken = refreshToken;
+    }
+
     public TokenDTO(String username, Boolean authenticated, Date created, Date expiration, String accessToken, String refreshToken) {
         this.username = username;
         this.authenticated = authenticated;
@@ -25,6 +36,14 @@ public class TokenDTO implements Serializable {
         this.expiration = expiration;
         this.accessToken = accessToken;
         this.refreshToken = refreshToken;
+    }
+
+    public Long getIdUser() {
+        return idUser;
+    }
+
+    public void setIdUser(Long idUser) {
+        this.idUser = idUser;
     }
 
     public String getUsername() {
@@ -79,11 +98,11 @@ public class TokenDTO implements Serializable {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         TokenDTO tokenDTO = (TokenDTO) o;
-        return Objects.equals(username, tokenDTO.username) && Objects.equals(authenticated, tokenDTO.authenticated) && Objects.equals(created, tokenDTO.created) && Objects.equals(expiration, tokenDTO.expiration) && Objects.equals(accessToken, tokenDTO.accessToken) && Objects.equals(refreshToken, tokenDTO.refreshToken);
+        return Objects.equals(idUser, tokenDTO.idUser) && Objects.equals(username, tokenDTO.username) && Objects.equals(authenticated, tokenDTO.authenticated) && Objects.equals(created, tokenDTO.created) && Objects.equals(expiration, tokenDTO.expiration) && Objects.equals(accessToken, tokenDTO.accessToken) && Objects.equals(refreshToken, tokenDTO.refreshToken);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(username, authenticated, created, expiration, accessToken, refreshToken);
+        return Objects.hash(idUser, username, authenticated, created, expiration, accessToken, refreshToken);
     }
 }
