@@ -81,8 +81,8 @@ import { Messages } from '~~/enums/Messages';
 import type { File } from '~~/types/File'
 
 definePageMeta({
-  title: 'Configurações',
-  pageTitle: 'CONFIGURAÇÕES',
+  title: 'Arquivos',
+  pageTitle: 'ARQUIVOS',
   middleware: ['auth']
 })
 
@@ -117,6 +117,7 @@ async function getFiles(typeAccess: 'private' | 'public') {
       : publicFiles.value = response
   } catch (error: any) {
     set({ title: Messages.ERROR, content: Messages.ERROR_SERVER, schema: 'error' })
+    show()
     console.error("Erro completo do servidor:", error.response?._data || error);
   }
 }
@@ -197,7 +198,14 @@ async function remove(fileName: string) {
 
     await set({ title: Messages.SUCCESS, content: Messages.SUCCESS_DELETED, schema: 'success' })
     show()
-  } catch (error) {
+  } catch (error: any) {
+    const errorMessage = error?.data?.message as string
+    if (errorMessage.includes('Acesso negado')) {
+      await set({ title: Messages.ERROR, content: errorMessage, schema: 'error' })
+      show()
+      return
+    }
+
     await set({ title: Messages.ERROR, content: Messages.ERROR_DELETED, schema: 'error' })
     show()
   } finally {
