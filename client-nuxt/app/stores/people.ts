@@ -201,6 +201,16 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
       }
     },
 
+    async massCreation(formData: FormData) {
+      const { personMappings, getFetchOptions } = useRoutesApi();
+
+      const response = await $fetch(
+        personMappings.massCreation,
+        getFetchOptions("POST", formData),
+      );
+      console.log(response);
+    },
+
     findIndexByIdOnStorage(id: number) {
       return this.data?._embedded.people?.findIndex((index) => index.id === id);
     },

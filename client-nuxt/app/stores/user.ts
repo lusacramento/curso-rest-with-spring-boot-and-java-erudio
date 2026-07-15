@@ -2,7 +2,7 @@ import { defineStore } from "pinia";
 import type { Credentials } from "~~/types/Credentials";
 import type { ResponseCredentials } from "~~/types/ResponseCredentials";
 
-const defaultCredentials: ResponseCredentials = {
+const defaultCredentials: Partial<ResponseCredentials> = {
   username: "",
   authenticated: false,
   expiration: null,
@@ -12,10 +12,13 @@ const defaultCredentials: ResponseCredentials = {
 
 export const useMyUserStore = defineStore("myUserStore", {
   state: () => {
-    const credentialsCookie = useCookie<ResponseCredentials>("credentials", {
-      default: () => defaultCredentials,
-      watch: true,
-    });
+    const credentialsCookie = useCookie<Partial<ResponseCredentials>>(
+      "credentials",
+      {
+        default: () => defaultCredentials,
+        watch: true,
+      },
+    );
 
     return {
       credentials: credentialsCookie.value || defaultCredentials,
@@ -57,12 +60,12 @@ export const useMyUserStore = defineStore("myUserStore", {
 
         return "ok";
       } catch (error: any) {
-        console.log(error);
         throw new Error(error);
       }
     },
 
     login(response: ResponseCredentials) {
+      this.credentials.idUser = response.idUser;
       this.credentials.username = response.username;
       this.credentials.authenticated = response.authenticated;
       this.credentials.expiration = response.expiration;
@@ -71,12 +74,7 @@ export const useMyUserStore = defineStore("myUserStore", {
     },
 
     async logout() {
-      this.credentials.username = "";
-      this.credentials.authenticated = false;
-      this.credentials.expiration = null;
-      this.credentials.accessToken = "";
-      this.credentials.refreshToken = "";
-
+      this.credentials = { ...defaultCredentials };
       const cookie = useCookie("credentials");
       cookie.value = null;
 

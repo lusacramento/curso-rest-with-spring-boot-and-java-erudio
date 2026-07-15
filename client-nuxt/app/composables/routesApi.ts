@@ -18,12 +18,34 @@ export const useRoutesApi = () => {
     findByName: `${baseUrl}/${requestPersonMapping}/findPeopleByName`,
     export: `${baseUrl}/${requestPersonMapping}/export`,
     exportPage: `${baseUrl}/${requestPersonMapping}/exportPage`,
+    massCreation: `${baseUrl}/${requestPersonMapping}/massCreation`,
   };
 
   const requestBookMapping = "api/book";
   const bookMappings = {
     book: `${baseUrl}/${requestBookMapping}`,
     count: `${baseUrl}/${requestBookMapping}/count`,
+  };
+
+  const requestFileMapping = "api/file";
+  const file = {
+    getPrivateFiles: (idUser: number) =>
+      `${baseUrl}/${requestFileMapping}/private/${idUser}`,
+    getPublicFiles: `${baseUrl}/${requestFileMapping}/public`,
+    deleteFiles: (idUser: number, fileName: string) =>
+      `${baseUrl}/${requestFileMapping}/delete/${idUser}/${fileName}`,
+
+    upload: (accessType: "private" | "public", queryStr: string) => {
+      const idUser = useMyUserStore().credentials.idUser;
+      const base = `${baseUrl}/${requestFileMapping}/upload/${accessType}/${idUser}`;
+      return queryStr ? `${base}?${queryStr}` : base;
+    },
+
+    uploadMultiple: (accessType: "private" | "public", queryStr: string) => {
+      const idUser = useMyUserStore().credentials.idUser;
+      const base = `${baseUrl}/${requestFileMapping}/uploadMultiple/${accessType}/${idUser}`;
+      return queryStr ? `${base}?${queryStr}` : base;
+    },
   };
 
   const query = (pageable: Pageable) =>
@@ -36,10 +58,9 @@ export const useRoutesApi = () => {
   ): NitroFetchOptions<NitroFetchRequest> => {
     // Cria o cabeçalho base sempre como string
     const headers: Record<string, string> = {
-      authorization: useMyUserStore().getTokenWithBearer(),
+      Authorization: useMyUserStore().getTokenWithBearer(),
     };
 
-    // Só adiciona a propriedade se ela existir de fato
     if (accept) {
       headers["accept"] = accept;
     }
@@ -55,6 +76,7 @@ export const useRoutesApi = () => {
     user,
     personMappings,
     bookMappings,
+    file,
     query,
     getFetchOptions,
   };

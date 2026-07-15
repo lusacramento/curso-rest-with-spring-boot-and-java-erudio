@@ -15,6 +15,11 @@
               <DropdownItem to="/livros">Livros</DropdownItem>
             </DropdownMenu>
           </NavItemDropdown>
+          <NavItem v-if="credentials.authenticated">
+            <NavLink to="/configuracoes">
+              Configurações
+            </NavLink>
+          </NavItem>
         </NavbarNavList>
         <NavbarNavList margin="e-2">
           <NavItem v-if="!credentials.authenticated">
