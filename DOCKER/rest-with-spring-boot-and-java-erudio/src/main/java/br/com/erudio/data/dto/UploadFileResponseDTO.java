@@ -11,6 +11,7 @@ public class UploadFileResponseDTO implements Serializable {
     private String fileDownloadUri;
     private String fileType;
     private Long size;
+    private Boolean isPublic;
 
     public UploadFileResponseDTO() {
     }
@@ -20,6 +21,7 @@ public class UploadFileResponseDTO implements Serializable {
         this.fileDownloadUri = fileDownloadUri;
         this.fileType = fileType;
         this.size = size;
+        this.isPublic = false;
     }
 
     public String getFileName() {
@@ -54,15 +56,23 @@ public class UploadFileResponseDTO implements Serializable {
         this.size = size;
     }
 
+    public Boolean getPublic() {
+        return isPublic;
+    }
+
+    public void setPublic(Boolean aPublic) {
+        isPublic = aPublic;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         UploadFileResponseDTO that = (UploadFileResponseDTO) o;
-        return Objects.equals(fileName, that.fileName) && Objects.equals(fileDownloadUri, that.fileDownloadUri) && Objects.equals(fileType, that.fileType) && Objects.equals(size, that.size);
+        return Objects.equals(fileName, that.fileName) && Objects.equals(fileDownloadUri, that.fileDownloadUri) && Objects.equals(fileType, that.fileType) && Objects.equals(size, that.size) && Objects.equals(isPublic, that.isPublic);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(fileName, fileDownloadUri, fileType, size);
+        return Objects.hash(fileName, fileDownloadUri, fileType, size, isPublic);
     }
 }
