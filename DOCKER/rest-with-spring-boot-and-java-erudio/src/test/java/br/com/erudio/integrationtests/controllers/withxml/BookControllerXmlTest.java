@@ -221,4 +221,53 @@ class BookControllerXmlTest extends AbstractIntegrationTest {
         assertEquals(144.98, bookFour.getPrice());
         assertEquals("Agile and Iterative Development: A Manager’s Guide", bookFour.getTitle());
     }
+
+    @Test
+    @Order(6)
+    void findByAuthorOrTitle() throws JsonProcessingException {
+
+        var content = given(specification)
+                .accept(MediaType.APPLICATION_XML_VALUE)
+                .pathParam("search", "steve")
+                .queryParams(
+                        "page", 0,
+                        "size", 12,
+                        "direction", "asc",
+                        "sort", "author"
+                )
+                .when()
+                .get("findBookByAuthorOrTitle/{search}")
+                .then()
+                .	statusCode(200)
+                .contentType(MediaType.APPLICATION_XML_VALUE)
+                .extract()
+                .body()
+                .asString();
+
+        PagedModelBook wrapper = objectMapper.readValue(content, PagedModelBook.class);
+
+        List<BookDTO> book = wrapper.getContent();
+
+        BookDTO firstBook = book.getFirst();
+
+        assertNotNull(firstBook.getId());
+        assertTrue(firstBook.getId() > 0);
+
+        assertNotNull(firstBook.getId());
+        assertEquals("Steve Krug", firstBook.getAuthor());
+        assertEquals(LocalDate.of(2004, 11, 2), firstBook.getLaunchDate());
+        assertEquals(110.54, firstBook.getPrice());
+        assertEquals("Don’t Make Me Think: A Common Sense Approach to Web Usability", firstBook.getTitle());
+
+        BookDTO twelvethBook = book.get(11);
+
+        assertNotNull(twelvethBook.getId());
+        assertTrue(twelvethBook.getId() > 0);
+
+        assertEquals("Steven S. Skiena", twelvethBook.getAuthor());
+        assertEquals(LocalDate.of(1982, 10, 25), twelvethBook.getLaunchDate());
+        assertEquals(111.51, twelvethBook.getPrice());
+        assertEquals("The Algorithm Design Manual", twelvethBook.getTitle());
+    }
+
 }

@@ -37,6 +37,9 @@ public class BookServiceTest {
     @Mock
     BookRepository repository;
 
+    @Mock
+    PagedResourcesAssembler<BookDTO> assembler;
+
     @BeforeEach
     void setUp(){
         input = new MockBook();
@@ -94,6 +97,38 @@ public class BookServiceTest {
         assertEquals(beforePersistingBook.getLaunchDate(), persistedBook.getLaunchDate());
         assertEquals(beforePersistingBook.getPrice(), persistedBook.getPrice());
         assertEquals(beforePersistingBook.getTitle(), persistedBook.getTitle());
+    }
+    
+    @Test
+    void findByAuthorOrTitle(){
+        Book book = input.mockEntity(1);
+        Pageable pageable = PageRequest.of(0, 3, Sort.by(Sort.Direction.ASC, "firstName"));
+
+        Page<Book> page = mock(Page.class);
+        List<Book> books = List.of(book);
+        lenient().when(page.getContent()).thenReturn(books);
+
+        when(repository.findByAuthorOrTitle("code", pageable)).thenReturn(page);
+
+        BookDTO dto = input.mockDTO(1);
+        // Assume links are added, or skip link checks for simplicity
+        EntityModel<BookDTO> entityModel = EntityModel.of(dto);
+        PagedModel<EntityModel<BookDTO>> pagedModel = mock(PagedModel.class);
+        when(pagedModel.getContent()).thenReturn(List.of(entityModel));
+        lenient().when(assembler.toModel(any(), any(Link.class))).thenReturn(pagedModel);
+
+        var result = service.findByAuthorOrTitle("code", pageable);
+        assertNotNull(result);
+        assertNotNull(result.getContent());
+        assertEquals(1, result.getContent().size());
+
+        var em = result.getContent().iterator().next();
+        var d = em.getContent();
+        assertNotNull(d);
+        assertEquals("Franz Fanon - 1", d.getAuthor());
+        assertEquals(LocalDate.of(2020, 11, 29), d.getLaunchDate());
+        assertEquals(66.1, d.getPrice());
+        assertEquals("Peau noire, masques blancs - 1 edition", d.getTitle());
     }
 
     @Test

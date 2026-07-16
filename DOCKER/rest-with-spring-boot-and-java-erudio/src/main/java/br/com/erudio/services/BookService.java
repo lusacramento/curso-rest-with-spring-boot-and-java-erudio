@@ -1,17 +1,23 @@
 package br.com.erudio.services;
 
 import br.com.erudio.controllers.BookController;
+import br.com.erudio.controllers.PersonControllerV1;
 import br.com.erudio.data.dto.BookDTO;
+import br.com.erudio.data.dto.v1.PersonDTOV1;
 import br.com.erudio.exception.RequiredObjectIsNullException;
 import br.com.erudio.exception.ResourceNotFoundException;
 import br.com.erudio.model.Book;
+import br.com.erudio.model.Person;
 import br.com.erudio.repository.BookRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedResourcesAssembler;
 import org.springframework.hateoas.EntityModel;
 //import org.springframework.hateoas.Link;
+import org.springframework.hateoas.Link;
 import org.springframework.hateoas.PagedModel;
+import org.springframework.hateoas.server.mvc.WebMvcLinkBuilder;
 import org.springframework.stereotype.Service;
 
 import java.util.logging.Logger;
@@ -42,16 +48,6 @@ public class BookService {
             return dto;
         });
 
-//        Link findAllLink = linkTo(
-//                methodOn(BookController.class)
-//                        .findAll(
-//                                pageable.getPageNumber(),
-//                                pageable.getPageSize(),
-//                                String.valueOf(pageable.getSort())
-//                        )
-//        ).withSelfRel();
-
-
         return assembler.toModel(booksWithLinks);
     }
 
@@ -65,11 +61,18 @@ public class BookService {
         return dto;
     }
 
+    public PagedModel<EntityModel<BookDTO>> findByAuthorOrTitle(String search, Pageable pageable){
+        logger.info("Finding book by author or title...");
+
+        var books = repository.findByAuthorOrTitle(search, pageable);
+
+        return buildPagedModel(pageable, books);
+    }
+
     public long count(){
         logger.info("Counting books...");
         return repository.count();
     }
-
 
     public BookDTO create(BookDTO book) {
         if(book == null) throw new RequiredObjectIsNullException();
@@ -107,6 +110,27 @@ public class BookService {
                 .orElseThrow(() -> new ResourceNotFoundException("No records found for this Id"));
 
         repository.delete(entity);
+    }
+
+    private PagedModel<EntityModel<BookDTO>> buildPagedModel(Pageable pageable, Page<Book> books) {
+        var booksWithLinks = books.map(book -> {
+            BookDTO dto = parseObject(book, BookDTO.class);
+            addHateoasLinks(dto);
+            return dto;
+        });
+
+        Link findAllLink = WebMvcLinkBuilder.linkTo(
+                        WebMvcLinkBuilder
+                                .methodOn(BookController.class)
+                                .findAll(
+                                        pageable.getPageNumber(),
+                                        pageable.getPageSize(),
+                                        String.valueOf(pageable.getSort()
+                                        )
+                                ))
+                .withSelfRel();
+
+        return assembler.toModel(booksWithLinks, findAllLink);
     }
 
     private void addHateoasLinks(BookDTO dto) {

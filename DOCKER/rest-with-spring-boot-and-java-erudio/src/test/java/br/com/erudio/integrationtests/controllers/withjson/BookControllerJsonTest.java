@@ -215,4 +215,47 @@ public class BookControllerJsonTest extends AbstractIntegrationTest {
         assertEquals(43.82, bookFour.getPrice());
         assertEquals("Agile and Iterative Development: A Manager’s Guide", bookFour.getTitle());
     }
+
+    @Order(6)
+    @Test
+    void findByAuthorOrTitle() throws JsonProcessingException {
+        tokenDto = Authenticator.signin();
+
+        var content = given(specification)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .pathParam("search", "steve")
+                .queryParams(
+                        "page", 0,
+                        "size", 12,
+                        "direction", "asc",
+                        "sort", "author"
+                )
+                .when()
+                .get("/findBookByAuthorOrTitle/{search}")
+                .then()
+                .statusCode(200)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .extract()
+                .body()
+                .asString();
+
+        WrapperBookDTO wrapper = objectMapper.readValue(content, WrapperBookDTO.class);
+        List<BookDTO> books = wrapper.getEmbedded().getBooks();
+
+        assertFalse(books.isEmpty()); // there are more or equals 2 books on database
+
+        BookDTO firstBook = books.getFirst();
+        assertNotNull(firstBook.getId());
+        assertEquals("Steve Krug", firstBook.getAuthor());
+        assertEquals(LocalDate.of(2004, 11, 2), firstBook.getLaunchDate());
+        assertEquals(110.54, firstBook.getPrice());
+        assertEquals("Don’t Make Me Think: A Common Sense Approach to Web Usability", firstBook.getTitle());
+
+        BookDTO twelvethBook = books.get(11);
+        assertNotNull(twelvethBook.getId());
+        assertEquals("Steven S. Skiena", twelvethBook.getAuthor());
+        assertEquals(LocalDate.of(1982, 10, 25), twelvethBook.getLaunchDate());
+        assertEquals(111.51, twelvethBook.getPrice());
+        assertEquals("The Algorithm Design Manual", twelvethBook.getTitle());
+    }
 }

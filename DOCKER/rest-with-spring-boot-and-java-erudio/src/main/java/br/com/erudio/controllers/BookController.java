@@ -56,6 +56,27 @@ public class BookController implements BookControllerDocs {
         return service.findById(id);
     }
 
+    @GetMapping(
+            value = "findBookByAuthorOrTitle/{search}",
+            produces = {
+                    MediaType.APPLICATION_JSON_VALUE,
+                    MediaType.APPLICATION_XML_VALUE,
+                    MediaType.APPLICATION_YAML_VALUE
+            }
+    )
+    @Override
+    public ResponseEntity<PagedModel<EntityModel<BookDTO>>> findByAuthorOrTitle(
+            @PathVariable("search") String search,
+            @RequestParam(value = "page", defaultValue = "0") Integer page,
+            @RequestParam(value = "size", defaultValue = "12") Integer size,
+            @RequestParam(value = "direction", defaultValue = "asc") String direction,
+            @RequestParam(value = "sort", defaultValue = "title") String sortBy
+    ) {
+        var sortDirection = "desc".equalsIgnoreCase(direction) ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(sortDirection, sortBy));
+        return ResponseEntity.ok(service.findByAuthorOrTitle(search, pageable));
+    }
+
     @PostMapping(
             consumes = {
                     MediaType.APPLICATION_JSON_VALUE,

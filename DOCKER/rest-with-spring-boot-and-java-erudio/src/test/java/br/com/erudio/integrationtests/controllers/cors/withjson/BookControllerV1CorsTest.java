@@ -49,7 +49,6 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
     @Order(1)
     void create() throws JsonProcessingException {
         tokenDto = Authenticator.signin();
-        tokenDto = Authenticator.signin();
         validOriginSpecification = Specification.getSpecification(
                 "/api/book",
                 TestConfigs.ORIGIN_LOCAL_BACKEND,
@@ -364,5 +363,76 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
         assertEquals("Invalid CORS request", content);
     }
 
+    @Test
+    @Order(13)
+    void findByAuthorOrTitle() throws JsonProcessingException {
+        tokenDto = Authenticator.signin();
+        validOriginSpecification = Specification.getSpecification(
+                "/api/book/findBookByAuthorOrTitle",
+                TestConfigs.ORIGIN_LOCAL_BACKEND,
+                tokenDto.getAccessToken()
+        ).build();
 
+        var content = given(validOriginSpecification)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .pathParam("search", "steve")
+                .queryParams(
+                        "page", 0,
+                        "size", 12,
+                        "direction", "asc",
+                        "sort", "author"
+                )
+                .when()
+                .get("/{search}")
+                .then()
+                .statusCode(200)
+                .extract()
+                .body()
+                .asString();
+
+        WrapperBookDTO wrapper = objectMapper.readValue(content, WrapperBookDTO.class);
+        List<BookDTO> books = wrapper.getEmbedded().getBooks();
+
+        assertFalse(books.isEmpty()); // there are more or equals 2 books on database
+
+        BookDTO firstBook = books.getFirst();
+        assertNotNull(firstBook.getId());
+        assertEquals("Steve Krug", firstBook.getAuthor());
+        assertEquals(LocalDate.of(2004, 11, 2), firstBook.getLaunchDate());
+        assertEquals(110.54, firstBook.getPrice());
+        assertEquals("Don’t Make Me Think: A Common Sense Approach to Web Usability", firstBook.getTitle());
+
+        BookDTO twelvethBook = books.get(11);
+        assertNotNull(twelvethBook.getId());
+        assertEquals("Steven S. Skiena", twelvethBook.getAuthor());
+        assertEquals(LocalDate.of(1982, 10, 25), twelvethBook.getLaunchDate());
+        assertEquals(111.51, twelvethBook.getPrice());
+        assertEquals("The Algorithm Design Manual", twelvethBook.getTitle());
+    }
+
+    @Test
+    @Order(14)
+    void findByAuthorOrTitleWithWrongOrigin(){
+        tokenDto = Authenticator.signin();
+        validOriginSpecification = Specification.getSpecification(
+                "/api/book/findBookByAuthorOrTitle",
+                TestConfigs.ORIGIN_NOT_ALLOWED,
+                tokenDto.getAccessToken()
+        ).build();
+
+        given(validOriginSpecification)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .pathParam("search", "steve")
+                .queryParams(
+                        "page", 0,
+                        "size", 12,
+                        "direction", "asc",
+                        "sort", "author"
+                )
+                .when()
+                .get("/{search}")
+                .then()
+                .statusCode(403);
+
+    }
 }
