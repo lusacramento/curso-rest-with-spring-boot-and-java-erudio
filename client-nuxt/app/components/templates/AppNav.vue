@@ -13,6 +13,8 @@
               </DropdownItem>
               <DropdownItemDivider />
               <DropdownItem to="/pessoas/importar">Importar pessoas</DropdownItem>
+              <DropdownItemDivider />
+              <DropdownItem class="cursor-pointer" @click.prevent="getPeopleReport">Gerar relatório</DropdownItem>
             </DropdownMenu>
           </NavItemDropdown>
           <NavItemDropdown v-if="credentials.authenticated">
@@ -66,11 +68,19 @@ async function handleLogout() {
     return push("/entrar");
   }
 }
+
+async function getPeopleReport() {
+  const { exportPage, numPeople } = useMyPeopleStore()
+  const { pageable } = storeToRefs(useMyPeopleStore())
+
+  pageable.value.size = await numPeople
+  exportPage()
+}
+
 </script>
 <style scoped>
-.cursor-pointer {
-  cursor: pointer;
+:deep(.cursor-pointer) {
+  cursor: pointer !important;
   user-select: none;
-  display: block;
 }
 </style>
