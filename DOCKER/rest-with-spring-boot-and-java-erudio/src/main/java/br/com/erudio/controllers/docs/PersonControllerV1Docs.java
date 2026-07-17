@@ -154,14 +154,15 @@ public interface PersonControllerV1Docs {
     ResponseEntity<PersonDTOV1> create(@RequestBody PersonDTOV1 person);
 
     @Operation(summary = "Export people",
-            description = "Export a page of people in XLSX and CSV format",
+            description = "Export a page of people in PDF, XLSX and CSV format",
             tags = "People",
             responses = {
                     @ApiResponse(description = "Success",
                             responseCode = "200",
                             content = {
                                     @Content(mediaType = MediaTypes.APPLICATION_XLSX_VALUE),
-                                    @Content(mediaType = MediaTypes.APPLICATION_CSV_VALUE)
+                                    @Content(mediaType = MediaTypes.APPLICATION_CSV_VALUE),
+                                    @Content(mediaType = MediaTypes.APPLICATION_PDF_VALUE)
                             }
                     ),
                     @ApiResponse(description = "No Content", responseCode = "204", content = @Content),

@@ -1,5 +1,6 @@
 package br.com.erudio.file.exporter.contract;
 
+import br.com.erudio.data.dto.BookDTO;
 import br.com.erudio.data.dto.v1.PersonDTOV1;
 import org.springframework.core.io.Resource;
 

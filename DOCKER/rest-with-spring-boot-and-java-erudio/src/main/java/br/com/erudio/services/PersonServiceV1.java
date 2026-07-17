@@ -80,7 +80,7 @@ public class PersonServiceV1 {
                 .orElseThrow(() -> new ResourceNotFoundException("No records found for this Id"));
 
         try {
-            PersonExporter exporter = this.exporter.getExporter(acceptHeader);
+            PersonExporter exporter = this.exporter.getPeopleExporter(acceptHeader);
             return exporter.exportPerson(person);
         } catch (Exception e) {
             throw new RuntimeException("Error during file export!", e);
@@ -188,7 +188,7 @@ public class PersonServiceV1 {
                 .getContent();
 
         try {
-            PersonExporter exporter = this.exporter.getExporter(acceptHeader);
+            PersonExporter exporter = this.exporter.getPeopleExporter(acceptHeader);
             return exporter.exportPeople(people);
         } catch (Exception e) {
             throw new RuntimeException("Error during file export!", e);

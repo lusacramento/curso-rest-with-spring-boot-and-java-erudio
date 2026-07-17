@@ -6,10 +6,15 @@ import br.com.erudio.data.dto.BookDTO;
 import br.com.erudio.data.dto.v1.PersonDTOV1;
 import br.com.erudio.exception.RequiredObjectIsNullException;
 import br.com.erudio.exception.ResourceNotFoundException;
+import br.com.erudio.file.exporter.contract.BookExporter;
+import br.com.erudio.file.exporter.contract.PersonExporter;
+import br.com.erudio.file.exporter.factory.FileExporterFactory;
+import br.com.erudio.file.importer.factory.FileImporterFactory;
 import br.com.erudio.model.Book;
 import br.com.erudio.model.Person;
 import br.com.erudio.repository.BookRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedResourcesAssembler;
@@ -36,6 +41,9 @@ public class BookService {
 
     @Autowired
     PagedResourcesAssembler<BookDTO> assembler;
+
+    @Autowired
+    FileExporterFactory exporter;
 
     public PagedModel<EntityModel<BookDTO>> findAll(Pageable pageable){
         logger.info("Finding books...");
@@ -110,6 +118,21 @@ public class BookService {
                 .orElseThrow(() -> new ResourceNotFoundException("No records found for this Id"));
 
         repository.delete(entity);
+    }
+
+    public Resource exportPage(Pageable pageable, String acceptHeader){
+        logger.info("Exporting a book page...");
+
+        var books = repository.findAll(pageable)
+                .map(book -> parseObject(book, BookDTO.class))
+                .getContent();
+
+        try {
+            BookExporter exporter = this.exporter.getBookExporter(acceptHeader);
+            return exporter.exportBooks(books);
+        } catch (Exception e) {
+            throw new RuntimeException("Error during file export!", e);
+        }
     }
 
     private PagedModel<EntityModel<BookDTO>> buildPagedModel(Pageable pageable, Page<Book> books) {

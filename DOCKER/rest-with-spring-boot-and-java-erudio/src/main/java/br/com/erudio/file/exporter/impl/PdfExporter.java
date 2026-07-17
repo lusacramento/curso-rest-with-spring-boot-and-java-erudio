@@ -1,6 +1,8 @@
 package br.com.erudio.file.exporter.impl;
 
+import br.com.erudio.data.dto.BookDTO;
 import br.com.erudio.data.dto.v1.PersonDTOV1;
+import br.com.erudio.file.exporter.contract.BookExporter;
 import br.com.erudio.file.exporter.contract.PersonExporter;
 import br.com.erudio.model.Book;
 import br.com.erudio.services.QRCodeService;
@@ -16,7 +18,7 @@ import java.io.InputStream;
 import java.util.*;
 
 @Component
-public class PdfExporter implements PersonExporter {
+public class PdfExporter implements PersonExporter, BookExporter {
 
     @Autowired
     private QRCodeService service;
@@ -62,12 +64,8 @@ public class PdfExporter implements PersonExporter {
 
         InputStream qrCodeStream = service.generateQRCode(person.getProfileUrl(), qrCodeWidth, qrCodeHeight);
 
-        List<Book> books = person.getBooks();
-
         JRBeanCollectionDataSource subReportDataSource = new JRBeanCollectionDataSource(person.getBooks());
         JRBeanCollectionDataSource mainDataSource = new JRBeanCollectionDataSource(Collections.singletonList(person));
-
-        String path = Objects.requireNonNull(getClass().getResource("/templates/books.jasper")).getPath();
 
         Map<String, Object> parameters = new HashMap<>();
         parameters.put("SUB_REPORT_DATA_SOURCE", subReportDataSource);
@@ -81,4 +79,23 @@ public class PdfExporter implements PersonExporter {
         }
     }
 
+    @Override
+    public Resource exportBooks(List<BookDTO> books) throws Exception {
+        String templateFileName = "/templates/books.jrxml";
+        InputStream inputStream = getClass().getResourceAsStream(templateFileName);
+        String errorMessage = "Template file not found: \"/templates/books.jrxml\"";
+        if(inputStream == null) throw new RuntimeException(errorMessage);
+
+        JasperReport jasperReport = JasperCompileManager.compileReport(inputStream);
+        JRBeanCollectionDataSource dataSource = new JRBeanCollectionDataSource(books);
+
+        Map<String, Object> parameters = new HashMap<>();
+        parameters.put("title", "Books Report");
+
+        JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, parameters, dataSource);
+        try (ByteArrayOutputStream outputStream = new ByteArrayOutputStream()){
+            JasperExportManager.exportReportToPdfStream(jasperPrint, outputStream);
+            return new ByteArrayResource(outputStream.toByteArray());
+        }
+    }
 }
