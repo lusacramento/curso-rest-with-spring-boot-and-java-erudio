@@ -60,6 +60,7 @@ const { credentials } = storeToRefs(useMyUserStore())
 const { logout } = useMyUserStore();
 const { set } = useToast()
 const { push } = useRouter();
+const { getPeopleReport } = useMyPeopleStore()
 
 async function handleLogout() {
   const response = await logout();
@@ -67,14 +68,6 @@ async function handleLogout() {
     set({ title: Messages.SUCCESS, content: Messages.SUCCESS_LOGOUT, schema: 'success' })
     return push("/entrar");
   }
-}
-
-async function getPeopleReport() {
-  const { exportPage, numPeople } = useMyPeopleStore()
-  const { pageable } = storeToRefs(useMyPeopleStore())
-
-  pageable.value.size = await numPeople
-  exportPage()
 }
 
 </script>

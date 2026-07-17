@@ -215,6 +215,11 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
       console.log(response);
     },
 
+    async getPeopleReport() {
+      this.pageable.size = await this.numPeople;
+      this.exportPage();
+    },
+
     findIndexByIdOnStorage(id: number) {
       return this.data?._embedded.people?.findIndex((index) => index.id === id);
     },
