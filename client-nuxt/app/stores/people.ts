@@ -23,6 +23,7 @@ const defaultPageable = {
   page: 0,
   size: 12,
   direction: Direction.ASC,
+  sort: "firstName",
 } as Pageable;
 
 export const useMyPeopleStore = defineStore("myPeopleStore", {
