@@ -1,4 +1,4 @@
-import { FileTypes } from "./../../enums/FileTypes";
+import { FileTypes } from "~~/enums/FileTypes";
 import { useRoutesApi } from "./../composables/routesApi";
 import { defineStore } from "pinia";
 import type { Data } from "./../../types/Data";
@@ -182,19 +182,32 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
       }
     },
 
-    async exportPage() {
+    async exportPage(fileType: FileTypes.PDF | FileTypes.CSV | FileTypes.XLSX) {
       const { personMappings, query, getFetchOptions } = useRoutesApi();
       const url = `${personMappings.exportPage}?${query(this.pageable)}`;
 
       try {
-        const response = await $fetch<Blob>(
-          url,
-          getFetchOptions("GET", undefined, FileTypes.PDF),
-        );
+        const response = await $fetch<Blob>(url, {
+          ...getFetchOptions("GET", undefined, fileType),
+          responseType: "blob",
+        });
 
         if (import.meta.client) {
           const blobUrl = window.URL.createObjectURL(response);
-          window.open(blobUrl, "_blank");
+
+          // Opcional: Se você quiser que o CSV baixe direto em vez de abrir em nova aba
+          if (fileType === FileTypes.CSV) {
+            const link = document.createElement("a");
+            link.href = blobUrl;
+            link.setAttribute("download", `relatorio.csv`);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+          } else {
+            // Mantém o comportamento original para PDF e XLSX
+            window.open(blobUrl, "_blank");
+          }
+
           setTimeout(() => window.URL.revokeObjectURL(blobUrl), 1000);
         }
       } catch (error: any) {
@@ -202,10 +215,7 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
       }
     },
 
-    async massCreation(
-      formData: FormData,
-      contentType: FileTypes.CSV | FileTypes.XLSX,
-    ) {
+    async massCreation(formData: FormData) {
       const { personMappings, getFetchOptions } = useRoutesApi();
 
       const response = await $fetch(
@@ -215,9 +225,11 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
       console.log(response);
     },
 
-    async getPeopleReport() {
+    async getPeopleReport(
+      fileType: FileTypes.PDF | FileTypes.CSV | FileTypes.XLSX,
+    ) {
       this.pageable.size = await this.numPeople;
-      this.exportPage();
+      this.exportPage(fileType);
     },
 
     findIndexByIdOnStorage(id: number) {

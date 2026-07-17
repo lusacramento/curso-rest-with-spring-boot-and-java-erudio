@@ -26,6 +26,7 @@ export const useRoutesApi = () => {
     book: `${baseUrl}/${requestBookMapping}`,
     count: `${baseUrl}/${requestBookMapping}/count`,
     findByAuthorOrTitle: `${baseUrl}/${requestBookMapping}/findBookByAuthorOrTitle`,
+    exportPage: `${baseUrl}/${requestBookMapping}/exportPage`,
   };
 
   const requestFileMapping = "api/file";

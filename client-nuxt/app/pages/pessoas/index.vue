@@ -20,6 +20,7 @@ definePageMeta({
 })
 
 const { findAll } = useMyPeopleStore()
+import { FileTypes } from '~~/enums/FileTypes'
 import { Messages } from '~~/enums/Messages'
 import type { Person } from '~~/types/Person'
 
@@ -79,7 +80,7 @@ async function getReport(person: Person) {
 
 async function exportPage() {
   try {
-    await useMyPeopleStore().exportPage()
+    await useMyPeopleStore().exportPage(FileTypes.PDF)
   } catch (error) {
     if (error)
       await set({ title: Messages.ERROR, content: Messages.ERROR_REPORT, schema: 'error' })

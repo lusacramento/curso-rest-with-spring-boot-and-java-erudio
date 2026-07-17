@@ -14,7 +14,12 @@
               <DropdownItemDivider />
               <DropdownItem to="/pessoas/importar">Importar pessoas</DropdownItem>
               <DropdownItemDivider />
-              <DropdownItem class="cursor-pointer" @click.prevent="getPeopleReport">Gerar relatório</DropdownItem>
+              <DropdownItem class="cursor-pointer" @click.prevent="getPeopleReport(FileTypes.PDF)">Exportar em .PDF
+              </DropdownItem>
+              <DropdownItem class="cursor-pointer" @click.prevent="getPeopleReport(FileTypes.CSV)">Exportar em .CSV
+              </DropdownItem>
+              <DropdownItem class="cursor-pointer" @click.prevent="getPeopleReport(FileTypes.XLSX)">Exportar em .XLSX
+              </DropdownItem>
             </DropdownMenu>
           </NavItemDropdown>
           <NavItemDropdown v-if="credentials.authenticated">
@@ -22,6 +27,12 @@
             <DropdownMenu>
               <DropdownItem to="/livros">Ver Livros</DropdownItem>
               <DropdownItemDivider />
+              <DropdownItem class="cursor-pointer" @click.prevent="getBooksReport(FileTypes.PDF)">Exportar em .PDF
+              </DropdownItem>
+              <DropdownItem class="cursor-pointer" @click.prevent="getBooksReport(FileTypes.CSV)">Exportar em .CSV
+              </DropdownItem>
+              <DropdownItem class="cursor-pointer" @click.prevent="getBooksReport(FileTypes.XLSX)">Exportar em .XLSX
+              </DropdownItem>
             </DropdownMenu>
           </NavItemDropdown>
 
@@ -54,6 +65,7 @@
 </template>
 
 <script setup lang="ts">
+import { FileTypes } from '~~/enums/FileTypes';
 import { Messages } from '~~/enums/Messages';
 
 const { credentials } = storeToRefs(useMyUserStore())
@@ -61,6 +73,7 @@ const { logout } = useMyUserStore();
 const { set } = useToast()
 const { push } = useRouter();
 const { getPeopleReport } = useMyPeopleStore()
+const { getBooksReport } = useMyBooksStore()
 
 async function handleLogout() {
   const response = await logout();

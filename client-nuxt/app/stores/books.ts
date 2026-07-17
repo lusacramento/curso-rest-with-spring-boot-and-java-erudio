@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { Direction } from "~~/enums/Direction";
+import { FileTypes } from "~~/enums/FileTypes";
 import type { Book } from "~~/types/Book";
 import type { Data } from "~~/types/Data";
 import type { LinkProps } from "~~/types/LinkProps";
@@ -142,6 +143,46 @@ export const useMyBooksStore = defineStore("myBooksStore", {
       } catch (error: any) {
         throw new Error(error.message);
       }
+    },
+
+    async exportPage(fileType: FileTypes.PDF | FileTypes.CSV | FileTypes.XLSX) {
+      const { bookMappings, query, getFetchOptions } = useRoutesApi();
+      const url = `${bookMappings.exportPage}?${query(this.pageable)}`;
+
+      try {
+        const response = await $fetch<Blob>(url, {
+          ...getFetchOptions("GET", undefined, fileType),
+          responseType: "blob",
+        });
+
+        if (import.meta.client) {
+          const blobUrl = window.URL.createObjectURL(response);
+
+          // Opcional: Se você quiser que o CSV baixe direto em vez de abrir em nova aba
+          if (fileType === FileTypes.CSV) {
+            const link = document.createElement("a");
+            link.href = blobUrl;
+            link.setAttribute("download", `relatorio.csv`);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+          } else {
+            // Mantém o comportamento original para PDF e XLSX
+            window.open(blobUrl, "_blank");
+          }
+
+          setTimeout(() => window.URL.revokeObjectURL(blobUrl), 1000);
+        }
+      } catch (error: any) {
+        throw new Error(error.message);
+      }
+    },
+
+    async getBooksReport(
+      fileType: FileTypes.PDF | FileTypes.CSV | FileTypes.XLSX,
+    ) {
+      this.pageable.size = await this.numBooks;
+      this.exportPage(fileType);
     },
 
     findIndexByIdOnStorage(id: number) {
