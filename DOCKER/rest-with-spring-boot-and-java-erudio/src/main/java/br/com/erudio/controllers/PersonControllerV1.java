@@ -177,9 +177,8 @@ public class PersonControllerV1 implements PersonControllerV1Docs {
     @PostMapping(
             value = "massCreation",
             produces = {
-                    MediaType.APPLICATION_JSON_VALUE,
-                    MediaType.APPLICATION_XML_VALUE,
-                    MediaType.APPLICATION_YAML_VALUE
+                    MediaTypes.APPLICATION_XLSX_VALUE,
+                    MediaTypes.APPLICATION_CSV_VALUE,
             }
     )
     @Override
