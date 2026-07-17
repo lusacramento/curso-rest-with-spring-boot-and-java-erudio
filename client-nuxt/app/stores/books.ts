@@ -17,6 +17,7 @@ const defaultPageable = {
   page: 0,
   size: 12,
   direction: Direction.ASC,
+  sort: "author",
 } as Pageable;
 
 export const useMyBooksStore = defineStore("myBooksStore", {
@@ -25,6 +26,7 @@ export const useMyBooksStore = defineStore("myBooksStore", {
     data: null as Data | null,
     book: { ...defaultBook } as Partial<Book>,
     pageable: { ...defaultPageable },
+    authorOrTitleSearch: "",
   }),
 
   getters: {
@@ -78,6 +80,22 @@ export const useMyBooksStore = defineStore("myBooksStore", {
       } catch (error: any) {
         throw new Error(error.message);
       }
+    },
+
+    async findByAuthorOrTitle() {
+      if (this.authorOrTitleSearch === "") {
+        this.pageable.page === 0;
+        this.findAll();
+        return;
+      }
+
+      const { bookMappings, query, getFetchOptions } = useRoutesApi();
+      const url = `${bookMappings.findByAuthorOrTitle}/${this.authorOrTitleSearch}?${query(this.pageable)}`;
+
+      try {
+        this.data = await $fetch<Data>(url, getFetchOptions("GET"));
+        return "ok";
+      } catch (error) {}
     },
 
     async create() {
@@ -162,12 +180,16 @@ export const useMyBooksStore = defineStore("myBooksStore", {
 
     getPrevPage() {
       this.pageable.page--;
-      this.findAll();
+      this.authorOrTitleSearch === ""
+        ? this.findAll()
+        : this.findByAuthorOrTitle();
     },
 
     getNextPage() {
       this.pageable.page++;
-      this.findAll();
+      this.authorOrTitleSearch === ""
+        ? this.findAll()
+        : this.findByAuthorOrTitle();
     },
   },
 });

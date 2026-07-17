@@ -25,6 +25,7 @@ export const useRoutesApi = () => {
   const bookMappings = {
     book: `${baseUrl}/${requestBookMapping}`,
     count: `${baseUrl}/${requestBookMapping}/count`,
+    findByAuthorOrTitle: `${baseUrl}/${requestBookMapping}/findBookByAuthorOrTitle`,
   };
 
   const requestFileMapping = "api/file";
@@ -49,7 +50,7 @@ export const useRoutesApi = () => {
   };
 
   const query = (pageable: Pageable) =>
-    `page=${pageable.page}&size=${pageable.size}&direction=${pageable.direction}`;
+    `page=${pageable.page}&size=${pageable.size}&direction=${pageable.direction}&sort${pageable.sort}`;
 
   const getFetchOptions = (
     method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
