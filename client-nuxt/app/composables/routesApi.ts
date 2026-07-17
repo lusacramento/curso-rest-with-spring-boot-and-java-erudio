@@ -52,18 +52,22 @@ export const useRoutesApi = () => {
   const query = (pageable: Pageable) =>
     `page=${pageable.page}&size=${pageable.size}&direction=${pageable.direction}&sort${pageable.sort}`;
 
+  // Atualizado: 4º parâmetro opcional 'contentType' adicionado com sucesso
   const getFetchOptions = (
     method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
     body?: any,
-    accept?: FileTypes,
+    accept?: string,
+    contentType?: string,
   ): NitroFetchOptions<NitroFetchRequest> => {
-    // Cria o cabeçalho base sempre como string
     const headers: Record<string, string> = {
       Authorization: useMyUserStore().getTokenWithBearer(),
+      // Se não for passado um accept específico, exige JSON por padrão
+      Accept: accept || "application/json",
     };
 
-    if (accept) {
-      headers["accept"] = accept;
+    // Aplica o Content-Type apenas se ele for informado como 4º parâmetro
+    if (contentType) {
+      headers["Content-Type"] = contentType;
     }
 
     return {

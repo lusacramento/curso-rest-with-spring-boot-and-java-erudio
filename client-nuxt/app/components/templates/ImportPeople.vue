@@ -24,5 +24,5 @@ const {
     acceptedExtensions,
     handleFileChange,
     uploadFile
-} = usePersonMassCreation();
+} = useUploadMassCreation()
 </script>

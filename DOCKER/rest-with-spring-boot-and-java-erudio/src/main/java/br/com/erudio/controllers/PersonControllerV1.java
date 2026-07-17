@@ -175,11 +175,7 @@ public class PersonControllerV1 implements PersonControllerV1Docs {
     }
 
     @PostMapping(
-            value = "massCreation",
-            produces = {
-                    MediaTypes.APPLICATION_XLSX_VALUE,
-                    MediaTypes.APPLICATION_CSV_VALUE,
-            }
+            value = "massCreation"
     )
     @Override
     public List<PersonDTOV1> massCreation(@RequestParam("file") MultipartFile file) {

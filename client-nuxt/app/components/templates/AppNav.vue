@@ -6,18 +6,26 @@
       <NavbarCollapse>
         <NavbarNavList margin="e-auto b-2 b-lg-0">
           <NavItemDropdown v-if="credentials.authenticated">
-            <NavItemDropdownToggle class="cursor-pointer">Recursos</NavItemDropdownToggle>
+            <NavItemDropdownToggle class="cursor-pointer">PESSOAS</NavItemDropdownToggle>
             <DropdownMenu>
               <DropdownItem to="/pessoas">
-                Pessoas
+                Ver Pessoas
               </DropdownItem>
               <DropdownItemDivider />
-              <DropdownItem to="/livros">Livros</DropdownItem>
+              <DropdownItem to="/pessoas/importar">Importar pessoas</DropdownItem>
             </DropdownMenu>
           </NavItemDropdown>
+          <NavItemDropdown v-if="credentials.authenticated">
+            <NavItemDropdownToggle class="cursor-pointer">LIVROS</NavItemDropdownToggle>
+            <DropdownMenu>
+              <DropdownItem to="/livros">Ver Livros</DropdownItem>
+              <DropdownItemDivider />
+            </DropdownMenu>
+          </NavItemDropdown>
+
           <NavItem v-if="credentials.authenticated">
             <NavLink to="/arquivos">
-              Arquivos
+              ARQUIVOS
             </NavLink>
           </NavItem>
         </NavbarNavList>

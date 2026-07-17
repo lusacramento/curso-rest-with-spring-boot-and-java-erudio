@@ -1,4 +1,3 @@
-import { ref, computed } from "vue";
 import { FileTypes } from "~~/enums/FileTypes";
 import { Messages } from "~~/enums/Messages";
 
@@ -6,7 +5,7 @@ interface FetchErrorPayload {
   data?: { message?: string } | string;
 }
 
-export function useUpload() {
+export function useUploadMassCreation() {
   const peopleStore = useMyPeopleStore();
   const { set, show } = useToast();
 
@@ -35,13 +34,36 @@ export function useUpload() {
       "text/plain",
       "application/vnd.ms-excel",
     ];
-
     const hasValidExtension =
       fileName.endsWith(".xlsx") || fileName.endsWith(".csv");
     const isValidMime =
       allowedMimes.includes(fileMime) || alternativeCsvMimes.includes(fileMime);
-
     return hasValidExtension && isValidMime;
+  };
+
+  // Retorna o FileTypes correto com base nas propriedades do arquivo selecionado
+  const getFileType = (file: File): FileTypes | null => {
+    const fileName = file.name.toLowerCase();
+    const fileMime = file.type;
+
+    if (fileMime === FileTypes.XLSX || fileName.endsWith(".xlsx")) {
+      return FileTypes.XLSX;
+    }
+
+    const alternativeCsvMimes = [
+      "text/csv",
+      "text/plain",
+      "application/vnd.ms-excel",
+    ];
+    if (
+      fileMime === FileTypes.CSV ||
+      alternativeCsvMimes.includes(fileMime) ||
+      fileName.endsWith(".csv")
+    ) {
+      return FileTypes.CSV;
+    }
+
+    return null;
   };
 
   const triggerValidationError = async (content: Messages) => {
@@ -67,7 +89,6 @@ export function useUpload() {
   const handleFileChange = async (event: Event) => {
     inputState.value = null;
     const target = event.target as HTMLInputElement;
-
     if (!target.files || target.files.length === 0) {
       selectedFile.value = null;
       return;
@@ -108,11 +129,24 @@ export function useUpload() {
     }
 
     isLoading.value = true;
+
+    // Obtém o enum tipado usando a nova função auxiliar
+    const fileTypeParam = getFileType(selectedFile.value) as
+      | FileTypes.CSV
+      | FileTypes.XLSX;
+
+    if (!fileTypeParam) {
+      await triggerValidationError(Messages.ERROR_INVALID_EXTENSION);
+      isLoading.value = false;
+      return;
+    }
+
     const formData = new FormData();
     formData.append("file", selectedFile.value);
 
     try {
-      await peopleStore.massCreation(formData);
+      // Passa o formData e o FileTypes identificado para a store
+      await peopleStore.massCreation(formData, fileTypeParam);
 
       await set({
         title: Messages.SUCCESS,
@@ -124,12 +158,10 @@ export function useUpload() {
     } catch (error) {
       console.error(Messages.ERROR_PROCESS_STORE, error);
       inputState.value = false;
-
       const backendMessage = getBackendErrorMessage(error);
       const finalContent = backendMessage
         ? `${Messages.ERROR_PROCESS_FAILED}\nDetalhe: ${backendMessage}`
         : Messages.ERROR_PROCESS_FAILED;
-
       await set({
         title: Messages.ERROR,
         content: finalContent,

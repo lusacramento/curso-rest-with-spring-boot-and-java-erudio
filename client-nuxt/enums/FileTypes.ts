@@ -1,6 +1,6 @@
 export enum FileTypes {
   PDF = "application/pdf",
-  CSV = "application/csv",
+  CSV = "text/csv",
   XML = "application/xml",
   JSON = "application/json",
   YAML = "application/yaml",

@@ -202,7 +202,10 @@ export const useMyPeopleStore = defineStore("myPeopleStore", {
       }
     },
 
-    async massCreation(formData: FormData) {
+    async massCreation(
+      formData: FormData,
+      contentType: FileTypes.CSV | FileTypes.XLSX,
+    ) {
       const { personMappings, getFetchOptions } = useRoutesApi();
 
       const response = await $fetch(
