@@ -25,7 +25,7 @@ public class AbstractIntegrationTest {
         
         static {
             System.setProperty("testcontainers.docker.client.checks.version", "false");
-            System.setProperty("DOCKER_HOST", "unix:/
+            System.setProperty("DOCKER_HOST", "unix:///var/run/docker.sock");
         }
 
         static MySQLContainer<?> mysql = new MySQLContainer<>("mysql:9.1.0");
