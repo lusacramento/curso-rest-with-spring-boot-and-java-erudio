@@ -22,11 +22,10 @@ public class AbstractIntegrationTest {
      @org.springframework.test.context.bean.override.mockito.MockitoBean
      private br.com.erudio.mail.EmailSender emailSender;
     static class Initializer implements ApplicationContextInitializer<ConfigurableApplicationContext> {
-
-        // 1. INJETA AS CONFIGURAÇÕES DO DOCKER LINUX ANTES DE QUALQUER COISA
+        
         static {
             System.setProperty("testcontainers.docker.client.checks.version", "false");
-            System.setProperty("DOCKER_HOST", "unix:///var/run/docker.sock");
+            System.setProperty("DOCKER_HOST", "unix:/
         }
 
         static MySQLContainer<?> mysql = new MySQLContainer<>("mysql:9.1.0");

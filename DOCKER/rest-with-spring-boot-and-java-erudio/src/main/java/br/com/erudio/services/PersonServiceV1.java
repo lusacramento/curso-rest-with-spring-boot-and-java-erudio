@@ -12,7 +12,6 @@ import br.com.erudio.file.importer.contract.FileImporter;
 import br.com.erudio.file.importer.factory.FileImporterFactory;
 import br.com.erudio.model.Person;
 import br.com.erudio.repository.PersonRepository;
-import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
@@ -23,6 +22,7 @@ import org.springframework.hateoas.Link;
 import org.springframework.hateoas.PagedModel;
 import org.springframework.hateoas.server.mvc.WebMvcLinkBuilder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStream;
@@ -51,6 +51,7 @@ public class PersonServiceV1 {
     @Autowired
     FileExporterFactory exporter;
 
+    @Transactional(readOnly = true)
     public PagedModel<EntityModel<PersonDTOV1>> findAll(Pageable pageable){
         logger.info("Finding people...");
 
@@ -64,6 +65,7 @@ public class PersonServiceV1 {
         return repository.count();
     }
 
+    @Transactional(readOnly = true)
     public PagedModel<EntityModel<PersonDTOV1>> findByName(String firstName, Pageable pageable){
         logger.info("Finding people...");
 
@@ -88,6 +90,7 @@ public class PersonServiceV1 {
         }
     }
 
+    @Transactional(readOnly = true)
     public PersonDTOV1 findById(Long id){
         logger.info("Finding one Person...");
 
@@ -109,6 +112,7 @@ public class PersonServiceV1 {
         return dto;
     }
 
+    @Transactional()
     public PersonDTOV1 update(PersonDTOV1 person){
         if(person == null) throw new RequiredObjectIsNullException();
 

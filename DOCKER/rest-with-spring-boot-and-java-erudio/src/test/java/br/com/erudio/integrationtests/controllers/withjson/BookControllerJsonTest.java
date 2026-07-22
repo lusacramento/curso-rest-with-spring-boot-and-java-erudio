@@ -1,6 +1,5 @@
 package br.com.erudio.integrationtests.controllers.withjson;
 
-
 import br.com.erudio.config.TestConfigs;
 import br.com.erudio.integrationtests.dto.BookDTO;
 import br.com.erudio.integrationtests.dto.security.TokenDTO;
@@ -43,7 +42,6 @@ public class BookControllerJsonTest extends AbstractIntegrationTest {
 
         book = new BookDTO();
         book = BookMock.mockBook();
-
     }
 
     @Test
@@ -111,7 +109,6 @@ public class BookControllerJsonTest extends AbstractIntegrationTest {
     @Order(3)
     void updateTest() throws JsonProcessingException {
 
-//        FIND LAST ID
         Long id = book.getId();
 
         var contentOfFindById = given(specification)
@@ -128,7 +125,6 @@ public class BookControllerJsonTest extends AbstractIntegrationTest {
 
         BookDTO bookToBeAltered = objectMapper.readValue(contentOfFindById, BookDTO.class);
 
-//        SET USER
         bookToBeAltered.setAuthor("David Brubeck");
         bookToBeAltered.setLaunchDate(LocalDate.of(1965, 11, 29));
         bookToBeAltered.setPrice(33.1);
@@ -148,7 +144,6 @@ public class BookControllerJsonTest extends AbstractIntegrationTest {
 
         BookDTO replacedPerson = objectMapper.readValue(contentOfUpdate, BookDTO.class);
 
-        // Assertations
         assertNotNull(replacedPerson.getId());
         assertNotNull(replacedPerson.getAuthor());
         assertNotNull(replacedPerson.getLaunchDate());
@@ -242,7 +237,7 @@ public class BookControllerJsonTest extends AbstractIntegrationTest {
         WrapperBookDTO wrapper = objectMapper.readValue(content, WrapperBookDTO.class);
         List<BookDTO> books = wrapper.getEmbedded().getBooks();
 
-        assertFalse(books.isEmpty()); // there are more or equals 2 books on database
+        assertFalse(books.isEmpty()); 
 
         BookDTO firstBook = books.getFirst();
         assertNotNull(firstBook.getId());

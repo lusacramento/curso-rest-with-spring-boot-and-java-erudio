@@ -3,8 +3,6 @@ package br.com.erudio.controllers;
 import br.com.erudio.controllers.docs.FileControllerDocs;
 import br.com.erudio.data.dto.UploadFileResponseDTO;
 import br.com.erudio.exception.handler.FileNotFoundException;
-import br.com.erudio.model.Book;
-import br.com.erudio.model.UploadFile;
 import br.com.erudio.services.FileStorageService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
@@ -22,8 +20,6 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
-
-import static br.com.erudio.mapper.ObjectMapper.parseObject;
 
 @RestController
 @RequestMapping("/api/file")
@@ -57,7 +53,7 @@ public class FileController implements FileControllerDocs {
     @Override
     public ResponseEntity<Resource> downloadPrivateFile(
             @PathVariable("idUser") Long idUser,
-            @PathVariable("fileName") String fileName, // Certifique-se de que o @PathVariable combine com o nome do parâmetro
+            @PathVariable("fileName") String fileName, 
             HttpServletRequest request) throws IOException {
 
         Resource resource = service.loadFileAsResource(idUser, fileName, false);
@@ -67,7 +63,7 @@ public class FileController implements FileControllerDocs {
     @PostMapping("/upload/public/{idUser}")
     @Override
     public UploadFileResponseDTO uploadPublicFile(@PathVariable("idUser") Long idUser, @RequestParam("file") MultipartFile file) {
-        String fileName = service.storeFile(idUser, file, true); // true = público
+        String fileName = service.storeFile(idUser, file, true); 
 
         String fileDownloadUri = ServletUriComponentsBuilder.fromCurrentContextPath()
                 .path("/api/file/download/public/")

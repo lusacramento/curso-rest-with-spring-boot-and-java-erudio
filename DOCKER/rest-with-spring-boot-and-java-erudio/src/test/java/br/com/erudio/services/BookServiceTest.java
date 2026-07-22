@@ -114,7 +114,7 @@ public class BookServiceTest {
         when(repository.findByAuthorOrTitle("code", pageable)).thenReturn(page);
 
         BookDTO dto = input.mockDTO(1);
-        // Assume links are added, or skip link checks for simplicity
+        
         EntityModel<BookDTO> entityModel = EntityModel.of(dto);
         PagedModel<EntityModel<BookDTO>> pagedModel = mock(PagedModel.class);
         when(pagedModel.getContent()).thenReturn(List.of(entityModel));
@@ -405,7 +405,6 @@ public class BookServiceTest {
         var deleteLink7 = linksOfSeventhBook.getLink("delete");
         assertTrue(deleteLink7.isPresent(), "Link 'delete' não encontrado");
         assertTrue(deleteLink7.get().getHref().endsWith("/api/book/6"));
-
     }
 
     @Test

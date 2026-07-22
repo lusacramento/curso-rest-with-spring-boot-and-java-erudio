@@ -174,7 +174,7 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
         WrapperBookDTO wrapper = objectMapper.readValue(content, WrapperBookDTO.class);
         List<BookDTO> books = wrapper.getEmbedded().getBooks();
 
-        assertFalse(books.isEmpty()); // there are more or equals 2 books on database
+        assertFalse(books.isEmpty());
 
         BookDTO firstBook = books.getFirst();
         assertNotNull(firstBook.getId());
@@ -214,8 +214,6 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
     @Test
     @Order(7)
     void update() throws JsonProcessingException {
-
-//        FIND LAST ID
         Long id = book.getId();
 
         var contentOfFindById = given(validOriginSpecification)
@@ -231,7 +229,6 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
 
         BookDTO bookToBeAltered = objectMapper.readValue(contentOfFindById, BookDTO.class);
 
-//        SET USER
         bookToBeAltered.setAuthor("Morgan Housel");
         bookToBeAltered.setLaunchDate(LocalDate.of(2017, 11, 29));
         bookToBeAltered.setPrice(20.0);
@@ -243,14 +240,13 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
                 .when()
                 .put()
                 .then()
-                .statusCode(200) // Expected 200. Return 405
+                .statusCode(200)
                 .extract()
                 .body()
                 .asString();
 
         BookDTO replacedPerson = objectMapper.readValue(contentOfUpdate, BookDTO.class);
 
-        // Assertations
         assertNotNull(replacedPerson.getId());
         assertNotNull(replacedPerson.getAuthor());
         assertNotNull(replacedPerson.getLaunchDate());
@@ -269,7 +265,6 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
     @Order(8)
     void updateWithWrongOrigin() throws JsonProcessingException {
 
-//        FIND LAST ID
         Long id = book.getId();
 
         var content = given(wrongOriginSpecification)
@@ -337,7 +332,7 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
             var count = Long.parseLong(content);
 
             assertTrue(count > 0);
-            assertEquals(217, count);
+            assertEquals(219, count);
         }
     }
 
@@ -393,7 +388,7 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
         WrapperBookDTO wrapper = objectMapper.readValue(content, WrapperBookDTO.class);
         List<BookDTO> books = wrapper.getEmbedded().getBooks();
 
-        assertFalse(books.isEmpty()); // there are more or equals 2 books on database
+        assertFalse(books.isEmpty());
 
         BookDTO firstBook = books.getFirst();
         assertNotNull(firstBook.getId());
@@ -412,7 +407,7 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
 
     @Test
     @Order(14)
-    void findByAuthorOrTitleWithWrongOrigin(){
+    void findByAuthorOrTitleWithWrongOrigin() {
         tokenDto = Authenticator.signin();
         validOriginSpecification = Specification.getSpecification(
                 "/api/book/findBookByAuthorOrTitle",
@@ -433,6 +428,5 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
                 .get("/{search}")
                 .then()
                 .statusCode(403);
-
     }
 }

@@ -26,11 +26,6 @@ import java.net.URI;
 import java.util.List;
 import java.util.Map;
 
-
-//@CrossOrigin all domains
-//@CrossOrigin("http://localhost:8080") specific domain
-//@CrossOrigin({"http://localhost:8080"}) multiple domains
-
 @RestController
 @RequestMapping("/api/v1/person")
 @Tag(name = "People", description = "Endpoints for Managing People")
@@ -115,7 +110,6 @@ public class PersonControllerV1 implements PersonControllerV1Docs {
         return service.count();
     }
 
-    //    @CrossOrigin({"http://localhost:8080"}) local cors
     @PostMapping(
             consumes = {
                     MediaType.APPLICATION_JSON_VALUE,

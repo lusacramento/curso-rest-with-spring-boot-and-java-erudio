@@ -38,7 +38,6 @@ class BookControllerYamlTest extends AbstractIntegrationTest {
 
         book = new BookDTO();
         book = BookMock.mockBook();
-
     }
 
     @Test
@@ -103,7 +102,6 @@ class BookControllerYamlTest extends AbstractIntegrationTest {
     @Order(3)
     void updateTest() throws JsonProcessingException {
 
-//        FIND LAST ID
         Long id = book.getId();
 
         var foundPerson = given(specification)
@@ -121,7 +119,6 @@ class BookControllerYamlTest extends AbstractIntegrationTest {
 
         BookDTO bookToBeAltered = new BookDTO();
 
-//        SET USER
         bookToBeAltered.setId(foundPerson.getId());
         bookToBeAltered.setAuthor("Claudio");
         bookToBeAltered.setLaunchDate(LocalDate.of(2025, 11, 29));
@@ -141,7 +138,6 @@ class BookControllerYamlTest extends AbstractIntegrationTest {
                 .body()
                 .as(BookDTO.class, objectMapper);
 
-        // Assertations
         assertNotNull(replacedPerson.getId());
         assertNotNull(replacedPerson.getAuthor());
         assertNotNull(replacedPerson.getLaunchDate());

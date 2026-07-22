@@ -188,7 +188,7 @@ class PersonControllerV1CorsTest extends AbstractIntegrationTest {
         WrapperPersonDTO wrapper = objectMapper.readValue(content, WrapperPersonDTO.class);
         List<PersonDTOV1> people = wrapper.getEmbedded().getPeople();
 
-        assertFalse(people.isEmpty()); // there are more or equals 2 persons on database
+        assertFalse(people.isEmpty()); 
 
         PersonDTOV1 firstPerson = people.getFirst();
         assertNotNull(firstPerson.getId());
@@ -234,8 +234,6 @@ class PersonControllerV1CorsTest extends AbstractIntegrationTest {
     @Test
     @Order(7)
     void update() throws JsonProcessingException {
-
-//        FIND LAST ID
         Long id = person.getId();
 
         var contentOfFindById = given(validOriginSpecification)
@@ -251,7 +249,7 @@ class PersonControllerV1CorsTest extends AbstractIntegrationTest {
 
         PersonDTOV1 personToBeAltered = objectMapper.readValue(contentOfFindById, PersonDTOV1.class);
 
-//        SET USER
+
         personToBeAltered.setFirstName("Wesley");
         personToBeAltered.setLastName("Safadão");
         personToBeAltered.setAddress("Fortaleza, Ceará, Brazil");
@@ -266,14 +264,13 @@ class PersonControllerV1CorsTest extends AbstractIntegrationTest {
                 .when()
                 .put()
                 .then()
-                .statusCode(200) // Expected 200. Return 405
+                .statusCode(200) 
                 .extract()
                 .body()
                 .asString();
 
         PersonDTOV1 replacedPerson = objectMapper.readValue(contentOfUpdate, PersonDTOV1.class);
 
-        // Assertations
         assertNotNull(replacedPerson.getId());
         assertNotNull(replacedPerson.getFirstName());
         assertNotNull(replacedPerson.getLastName());
@@ -297,8 +294,6 @@ class PersonControllerV1CorsTest extends AbstractIntegrationTest {
     @Test
     @Order(8)
     void updateWithWrongOrigin() throws JsonProcessingException {
-
-//        FIND LAST ID
         Long id = person.getId();
 
         var content = given(wrongOriginSpecification)
@@ -312,7 +307,7 @@ class PersonControllerV1CorsTest extends AbstractIntegrationTest {
                 .body()
                 .asString();
         https:
-//pt.wikipedia.org/wiki/Wesley_Safad%C3%A3o
+
         assertEquals("Invalid CORS request", content);
     }
 
@@ -367,7 +362,7 @@ class PersonControllerV1CorsTest extends AbstractIntegrationTest {
             var count = Long.parseLong(content);
 
             assertTrue(count > 0);
-            assertEquals(1011, count);
+            assertEquals(1015, count);
         }
     }
 

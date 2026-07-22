@@ -11,10 +11,6 @@ import br.com.erudio.utils.specification.Specification;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.restassured.builder.RequestSpecBuilder;
-import io.restassured.filter.log.LogDetail;
-import io.restassured.filter.log.RequestLoggingFilter;
-import io.restassured.filter.log.ResponseLoggingFilter;
 import io.restassured.specification.RequestSpecification;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -29,7 +25,6 @@ import static org.junit.jupiter.api.Assertions.*;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class PersonControllerV1JsonTest extends AbstractIntegrationTest {
     private static TokenDTO tokenDto;
-
 
     private static RequestSpecification specification;
     private static ObjectMapper objectMapper;
@@ -49,7 +44,6 @@ class PersonControllerV1JsonTest extends AbstractIntegrationTest {
     @Test
     @Order(1)
     void createTest() throws JsonProcessingException {
-
         tokenDto = Authenticator.signin();
         specification = Specification.getSpecification(
                 "/api/v1/person",
@@ -86,7 +80,6 @@ class PersonControllerV1JsonTest extends AbstractIntegrationTest {
     @Test
     @Order(2)
     void findByIdTest() throws JsonProcessingException {
-
         var content = given(specification)
                 .contentType(MediaType.APPLICATION_JSON_VALUE)
                 .pathParam("id", person.getId())
@@ -117,8 +110,6 @@ class PersonControllerV1JsonTest extends AbstractIntegrationTest {
     @Test
     @Order(3)
     void updateTest() throws JsonProcessingException {
-
-//        FIND LAST ID
         Long id = person.getId();
 
         var contentOfFindById = given(specification)
@@ -135,7 +126,6 @@ class PersonControllerV1JsonTest extends AbstractIntegrationTest {
 
         PersonDTOV1 personToBeAltered = objectMapper.readValue(contentOfFindById, PersonDTOV1.class);
 
-//        SET USER
         personToBeAltered.setFirstName("Claudio");
         personToBeAltered.setLastName("Santoro");
         personToBeAltered.setAddress("Manaus, Ceará, Brazil");
@@ -158,7 +148,6 @@ class PersonControllerV1JsonTest extends AbstractIntegrationTest {
 
         PersonDTOV1 replacedPerson = objectMapper.readValue(contentOfUpdate, PersonDTOV1.class);
 
-        // Assertations
         assertNotNull(replacedPerson.getId());
         assertNotNull(replacedPerson.getFirstName());
         assertNotNull(replacedPerson.getLastName());
@@ -255,7 +244,6 @@ class PersonControllerV1JsonTest extends AbstractIntegrationTest {
         assertEquals("https://pub.erudio.com.br/meus-cursos", personOne.getProfileUrl());
         assertEquals("https://pub.erudio.com.br/meus-cursos", personOne.getProfileUrl());
 
-
         PersonDTOV1 personFour = people.get(3);
 
         assertNotNull(personFour.getId());
@@ -302,7 +290,6 @@ class PersonControllerV1JsonTest extends AbstractIntegrationTest {
         assertTrue(personOne.getEnabled());
         assertEquals("https://pub.erudio.com.br/meus-cursos", personOne.getProfileUrl());
         assertEquals("https://raw.githubusercontent.com/leandrocgsi/rest-with-spring-boot-and-java-erudio/refs/heads/main/photos/00_some_person.jpg", personOne.getPhotoUrl());
-
 
         PersonDTOV1 personFour = people.get(3);
 

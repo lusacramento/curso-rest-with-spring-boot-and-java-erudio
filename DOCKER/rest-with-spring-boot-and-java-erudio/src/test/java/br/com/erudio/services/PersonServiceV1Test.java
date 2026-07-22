@@ -6,7 +6,6 @@ import br.com.erudio.model.Person;
 import br.com.erudio.repository.PersonRepository;
 import br.com.erudio.utils.mocks.MockPerson;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,11 +18,8 @@ import org.springframework.data.web.PagedResourcesAssembler;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.Link;
 import org.springframework.hateoas.PagedModel;
-import org.springframework.hateoas.RepresentationModel;
-import org.springframework.hateoas.server.RepresentationModelAssembler;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -44,7 +40,6 @@ class PersonServiceV1Test {
 
     @Mock
     PagedResourcesAssembler<PersonDTOV1> assembler;
-
 
     @BeforeEach
     void setUp() {
@@ -128,7 +123,7 @@ class PersonServiceV1Test {
         when(repository.findByName("alb", pageable)).thenReturn(page);
 
         PersonDTOV1 dto = input.mockDTO(1);
-        // Assume links are added, or skip link checks for simplicity
+        
         EntityModel<PersonDTOV1> entityModel = EntityModel.of(dto);
         PagedModel<EntityModel<PersonDTOV1>> pagedModel = mock(PagedModel.class);
         when(pagedModel.getContent()).thenReturn(List.of(entityModel));
