@@ -56,3 +56,6 @@ data_db/
 
 #uploads dir
 /uploads
+
+# Ollama
+/.ollamassist
