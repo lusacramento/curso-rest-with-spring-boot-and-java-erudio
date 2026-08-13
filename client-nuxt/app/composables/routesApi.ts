@@ -1,4 +1,3 @@
-import type { FileTypes } from "~~/enums/FileTypes";
 import type { Pageable } from "~~/types/Pageable";
 import type { NitroFetchOptions, NitroFetchRequest } from "nitropack";
 
@@ -11,7 +10,6 @@ export const useRoutesApi = () => {
   };
 
   const requestPersonMapping = "api/v1/person";
-
   const personMappings = {
     person: `${baseUrl}/${requestPersonMapping}`,
     count: `${baseUrl}/${requestPersonMapping}/count`,
@@ -19,6 +17,15 @@ export const useRoutesApi = () => {
     export: `${baseUrl}/${requestPersonMapping}/export`,
     exportPage: `${baseUrl}/${requestPersonMapping}/exportPage`,
     massCreation: `${baseUrl}/${requestPersonMapping}/massCreation`,
+  };
+
+  const personBookMapping = {
+    get: (personId: number) =>
+      `${baseUrl}/${requestPersonMapping}/${personId}/books`,
+    addBook: (personId: number, bookId: number) =>
+      `${baseUrl}/${requestPersonMapping}/${personId}/books/${bookId}`,
+    removeBook: (personId: number, bookId: number) =>
+      `${baseUrl}/${requestPersonMapping}/${personId}/books/${bookId}`,
   };
 
   const requestBookMapping = "api/book";
@@ -53,7 +60,6 @@ export const useRoutesApi = () => {
   const query = (pageable: Pageable) =>
     `page=${pageable.page}&size=${pageable.size}&direction=${pageable.direction}&sort${pageable.sort}`;
 
-  // Atualizado: 4º parâmetro opcional 'contentType' adicionado com sucesso
   const getFetchOptions = (
     method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
     body?: any,
@@ -62,11 +68,9 @@ export const useRoutesApi = () => {
   ): NitroFetchOptions<NitroFetchRequest> => {
     const headers: Record<string, string> = {
       Authorization: useMyUserStore().getTokenWithBearer(),
-      // Se não for passado um accept específico, exige JSON por padrão
       Accept: accept || "application/json",
     };
 
-    // Aplica o Content-Type apenas se ele for informado como 4º parâmetro
     if (contentType) {
       headers["Content-Type"] = contentType;
     }
@@ -78,9 +82,11 @@ export const useRoutesApi = () => {
     };
   };
 
+  // 2. O BLOCO DE RETORNO DEVE SER A ÚLTIMA COISA DO COMPOSABLE
   return {
     user,
     personMappings,
+    personBookMapping, // <--- Conferir se foi incluído no return final
     bookMappings,
     file,
     query,
