@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 public class BadRequestException extends RuntimeException{
 
     public BadRequestException(){
-        super("Unsupported file extension!");
+        super("Bad request! Invalid parameters or malformed request.");
     }
     public BadRequestException(String message){
         super(message);

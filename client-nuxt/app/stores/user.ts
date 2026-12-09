@@ -8,6 +8,7 @@ const defaultCredentials: Partial<ResponseCredentials> = {
   expiration: null,
   accessToken: "",
   refreshToken: "",
+  roles: [],
 };
 
 export const useMyUserStore = defineStore("myUserStore", {
@@ -15,7 +16,7 @@ export const useMyUserStore = defineStore("myUserStore", {
     const credentialsCookie = useCookie<Partial<ResponseCredentials>>(
       "credentials",
       {
-        default: () => defaultCredentials,
+        default: () => ({ ...defaultCredentials, roles: [] }),
         watch: true,
       },
     );
@@ -24,6 +25,16 @@ export const useMyUserStore = defineStore("myUserStore", {
       credentials: credentialsCookie.value || defaultCredentials,
     };
   },
+
+  getters: {
+    userRoles: (state): string[] => state.credentials.roles ?? [],
+    canManage(): boolean {
+      return (
+        this.userRoles.includes("ADMIN") || this.userRoles.includes("MANAGER")
+      );
+    },
+  },
+  
   actions: {
     async fetchRegister(credentials: Credentials) {
       try {
@@ -71,6 +82,7 @@ export const useMyUserStore = defineStore("myUserStore", {
       this.credentials.expiration = response.expiration;
       this.credentials.accessToken = response.accessToken;
       this.credentials.refreshToken = response.refreshToken;
+      this.credentials.roles = response.roles ?? [];
     },
 
     async logout() {

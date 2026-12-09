@@ -5,4 +5,5 @@ export interface ResponseCredentials {
   expiration: Date | null;
   accessToken: string;
   refreshToken: string;
+  roles: string[];
 }

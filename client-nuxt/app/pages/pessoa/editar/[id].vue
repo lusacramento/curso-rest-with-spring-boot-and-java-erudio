@@ -59,7 +59,8 @@ import type { Book } from '~~/types/Book'
 definePageMeta({
   title: 'Editar pessoa',
   pageTitle: 'EDITAR PESSOA',
-  middleware: ['auth']
+  middleware: ['auth', 'role'],
+  roles: ['ADMIN', 'MANAGER']
 })
 
 const route = useRoute()

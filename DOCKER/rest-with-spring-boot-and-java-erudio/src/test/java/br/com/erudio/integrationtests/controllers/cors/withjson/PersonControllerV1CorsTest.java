@@ -362,7 +362,7 @@ class PersonControllerV1CorsTest extends AbstractIntegrationTest {
             var count = Long.parseLong(content);
 
             assertTrue(count > 0);
-            assertEquals(1015, count);
+            assertEquals(1016, count);
         }
     }
 

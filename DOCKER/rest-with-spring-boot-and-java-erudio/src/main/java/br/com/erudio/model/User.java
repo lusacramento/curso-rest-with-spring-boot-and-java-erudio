@@ -47,7 +47,7 @@ public class User implements UserDetails, Serializable {
             inverseJoinColumns = {@JoinColumn (name = "id_permission")}
     )
 
-    private List<Permission> permissions;
+    private List<Permission> permissions = new ArrayList<>();
 
     public User() {
     }
@@ -91,7 +91,7 @@ public class User implements UserDetails, Serializable {
 
     @Override
     public boolean isEnabled() {
-        return UserDetails.super.isEnabled();
+        return this.enabled;
     }
 
     public Long getId() {
@@ -151,6 +151,9 @@ public class User implements UserDetails, Serializable {
     }
 
     public List<Permission> getPermissions() {
+        if (this.permissions == null) {
+            this.permissions = new ArrayList<>();
+        }
         return permissions;
     }
 

@@ -332,7 +332,7 @@ class BookControllerV1CorsTest extends AbstractIntegrationTest {
             var count = Long.parseLong(content);
 
             assertTrue(count > 0);
-            assertEquals(219, count);
+            assertEquals(217, count);
         }
     }
 

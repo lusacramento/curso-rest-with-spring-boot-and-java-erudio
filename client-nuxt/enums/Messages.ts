@@ -28,4 +28,5 @@ export const enum Messages {
   ERROR_FILE_REQUIRED = "Arquivo é obrigatório.",
   ERROR_PROCESS_FAILED = "Erro ao processar arquivo.",
   ERROR_PROCESS_STORE = "Erro ao processar na store:",
+  ERROR_FORBIDDEN = "Você não tem acesso para esta operação.",
 }

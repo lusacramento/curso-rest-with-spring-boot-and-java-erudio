@@ -66,7 +66,8 @@ import { Messages } from '~~/enums/Messages'
 definePageMeta({
   title: 'Arquivos',
   pageTitle: 'ARQUIVOS',
-  middleware: ['auth']
+  middleware: ['auth', 'role'],
+  roles: ['ADMIN', 'MANAGER']
 })
 
 // Unificado: Apenas uma variável controla o estado de acesso na tela

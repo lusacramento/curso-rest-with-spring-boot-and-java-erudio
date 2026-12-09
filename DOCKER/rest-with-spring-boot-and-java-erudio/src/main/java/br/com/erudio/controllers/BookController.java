@@ -16,6 +16,7 @@ import org.springframework.hateoas.PagedModel;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -69,6 +70,7 @@ public class BookController implements BookControllerDocs {
                     MediaType.APPLICATION_YAML_VALUE
             }
     )
+
     @Override
     public ResponseEntity<PagedModel<EntityModel<BookDTO>>> findByAuthorOrTitle(
             @PathVariable("search") String search,
@@ -106,6 +108,7 @@ public class BookController implements BookControllerDocs {
     }
 
     @GetMapping(value = "count")
+
     @Override
     public Long count() {
         return service.count();
@@ -143,6 +146,7 @@ public class BookController implements BookControllerDocs {
                     MediaTypes.APPLICATION_XLSX_VALUE,
                     MediaTypes.APPLICATION_PDF_VALUE,
             })
+
     @Override
     public ResponseEntity<Resource> exportPage(@RequestParam(value = "page", defaultValue = "0") Integer page,
                                                @RequestParam(value = "size", defaultValue = "12") Integer size,

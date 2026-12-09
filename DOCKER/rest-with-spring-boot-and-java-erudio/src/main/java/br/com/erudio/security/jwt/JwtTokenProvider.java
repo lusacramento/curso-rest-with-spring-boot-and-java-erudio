@@ -48,7 +48,7 @@ public class JwtTokenProvider {
         String accessToken = getAccessToken(username, roles, now, validity);
         String refreshToken = getRefreshToken(username, roles, now);
 
-        return new TokenDTO(idUser, username, true, now, validity, accessToken, refreshToken);
+        return new TokenDTO(idUser, username, true, now, validity, accessToken, refreshToken, roles);
     }
 
     public TokenDTO createAccessToken(String username, List<String> roles) {
@@ -57,7 +57,7 @@ public class JwtTokenProvider {
         String accessToken = getAccessToken(username, roles, now, validity);
         String refreshToken = getRefreshToken(username, roles, now);
 
-        return new TokenDTO(username, true, now, validity, accessToken, refreshToken);
+        return new TokenDTO(username, true, now, validity, accessToken, refreshToken, roles);
     }
 
     public TokenDTO refreshToken(String refreshToken) throws Exception {

@@ -6,6 +6,7 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 import java.util.Objects;
 
 @XmlRootElement
@@ -21,11 +22,13 @@ public class TokenDTO implements Serializable {
     private Date expiration;
     private String accessToken;
     private String refreshToken;
+    private List<String> roles;
+
 
     public TokenDTO() {
     }
 
-    public TokenDTO(Long idUser, String username, Boolean authenticated, Date created, Date expiration, String accessToken, String refreshToken) {
+    public TokenDTO(Long idUser, String username, Boolean authenticated, Date created, Date expiration, String accessToken, String refreshToken, List<String> roles) {
         this.idUser = idUser;
         this.username = username;
         this.authenticated = authenticated;
@@ -33,6 +36,7 @@ public class TokenDTO implements Serializable {
         this.expiration = expiration;
         this.accessToken = accessToken;
         this.refreshToken = refreshToken;
+        this.roles = roles;
     }
 
     public Long getIdUser() {
@@ -89,6 +93,14 @@ public class TokenDTO implements Serializable {
 
     public void setRefreshToken(String refreshToken) {
         this.refreshToken = refreshToken;
+    }
+
+    public List<String> getRoles() {
+        return roles;
+    }
+
+    public void setRoles(List<String> roles) {
+        this.roles = roles;
     }
 
     @Override

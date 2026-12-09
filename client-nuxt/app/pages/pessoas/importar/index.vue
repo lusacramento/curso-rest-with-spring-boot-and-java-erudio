@@ -21,7 +21,8 @@
 <script lang="ts" setup>
 definePageMeta({
   pageTitle: 'IMPORTAÇÃO EM LOTE',
-  middleware: ['auth']
+  middleware: ['auth', 'role'],
+  roles: ['ADMIN', 'MANAGER']
 })
 </script>
 
