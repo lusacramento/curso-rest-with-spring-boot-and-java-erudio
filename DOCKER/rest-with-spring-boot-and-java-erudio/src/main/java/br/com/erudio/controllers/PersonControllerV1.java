@@ -18,6 +18,7 @@ import org.springframework.hateoas.PagedModel;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -25,11 +26,6 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.net.URI;
 import java.util.List;
 import java.util.Map;
-
-
-//@CrossOrigin all domains
-//@CrossOrigin("http://localhost:8080") specific domain
-//@CrossOrigin({"http://localhost:8080"}) multiple domains
 
 @RestController
 @RequestMapping("/api/v1/person")
@@ -86,6 +82,7 @@ public class PersonControllerV1 implements PersonControllerV1Docs {
                     MediaType.APPLICATION_YAML_VALUE
             }
     )
+
     @Override
     public PersonDTOV1 findById(@PathVariable("id") Long id) {
         return service.findById(id);
@@ -95,6 +92,7 @@ public class PersonControllerV1 implements PersonControllerV1Docs {
             value = "/export/{id}",
             produces = MediaType.APPLICATION_PDF_VALUE
     )
+
     @Override
     public ResponseEntity<Resource> export(@PathVariable("id") Long id, HttpServletRequest request) {
         String acceptHeader = request.getHeader(HttpHeaders.ACCEPT);
@@ -110,12 +108,12 @@ public class PersonControllerV1 implements PersonControllerV1Docs {
     }
 
     @GetMapping(value = "count")
+
     @Override
     public Long count() {
         return service.count();
     }
 
-    //    @CrossOrigin({"http://localhost:8080"}) local cors
     @PostMapping(
             consumes = {
                     MediaType.APPLICATION_JSON_VALUE,
@@ -145,6 +143,7 @@ public class PersonControllerV1 implements PersonControllerV1Docs {
                     MediaTypes.APPLICATION_XLSX_VALUE,
                     MediaTypes.APPLICATION_PDF_VALUE,
             })
+
     @Override
     public ResponseEntity<Resource> exportPage(@RequestParam(value = "page", defaultValue = "0") Integer page,
                                                @RequestParam(value = "size", defaultValue = "12") Integer size,
@@ -175,13 +174,9 @@ public class PersonControllerV1 implements PersonControllerV1Docs {
     }
 
     @PostMapping(
-            value = "massCreation",
-            produces = {
-                    MediaType.APPLICATION_JSON_VALUE,
-                    MediaType.APPLICATION_XML_VALUE,
-                    MediaType.APPLICATION_YAML_VALUE
-            }
+            value = "massCreation"
     )
+
     @Override
     public List<PersonDTOV1> massCreation(@RequestParam("file") MultipartFile file) {
         return service.massCreation(file);
@@ -213,6 +208,7 @@ public class PersonControllerV1 implements PersonControllerV1Docs {
                     MediaType.APPLICATION_YAML_VALUE
             }
     )
+
     @Override
     public PersonDTOV1 disablePerson(Long id) {
         return service.disablePerson(id);

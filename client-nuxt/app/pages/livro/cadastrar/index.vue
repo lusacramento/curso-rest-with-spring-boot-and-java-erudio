@@ -15,7 +15,8 @@ import { Messages } from '~~/enums/Messages'
 definePageMeta({
   title: 'Cadastrar livro',
   pageTitle: 'CADASTRAR LIVRO',
-  middleware: ['auth']
+  middleware: ['auth', 'role'],
+  roles: ['ADMIN', 'MANAGER']
 })
 
 const { resetBookToDefaultValues, create } = useMyBooksStore()

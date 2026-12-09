@@ -6,22 +6,25 @@ import br.com.erudio.model.Book;
 import br.com.erudio.repository.BookRepository;
 import br.com.erudio.utils.mocks.MockBook;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.*;
+import org.springframework.data.web.HateoasPageableHandlerMethodArgumentResolver;
+import org.springframework.data.web.PagedResourcesAssembler;
+import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.Link;
+import org.springframework.hateoas.PagedModel;
+import org.springframework.web.util.UriComponentsBuilder;
 
-import java.util.ArrayList;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.*;
@@ -36,6 +39,9 @@ public class BookServiceTest {
 
     @Mock
     BookRepository repository;
+
+    @Mock
+    PagedResourcesAssembler<BookDTO> assembler;
 
     @BeforeEach
     void setUp(){
@@ -94,6 +100,38 @@ public class BookServiceTest {
         assertEquals(beforePersistingBook.getLaunchDate(), persistedBook.getLaunchDate());
         assertEquals(beforePersistingBook.getPrice(), persistedBook.getPrice());
         assertEquals(beforePersistingBook.getTitle(), persistedBook.getTitle());
+    }
+    
+    @Test
+    void findByAuthorOrTitle(){
+        Book book = input.mockEntity(1);
+        Pageable pageable = PageRequest.of(0, 3, Sort.by(Sort.Direction.ASC, "firstName"));
+
+        Page<Book> page = mock(Page.class);
+        List<Book> books = List.of(book);
+        lenient().when(page.getContent()).thenReturn(books);
+
+        when(repository.findByAuthorOrTitle("code", pageable)).thenReturn(page);
+
+        BookDTO dto = input.mockDTO(1);
+        
+        EntityModel<BookDTO> entityModel = EntityModel.of(dto);
+        PagedModel<EntityModel<BookDTO>> pagedModel = mock(PagedModel.class);
+        when(pagedModel.getContent()).thenReturn(List.of(entityModel));
+        lenient().when(assembler.toModel(any(), any(Link.class))).thenReturn(pagedModel);
+
+        var result = service.findByAuthorOrTitle("code", pageable);
+        assertNotNull(result);
+        assertNotNull(result.getContent());
+        assertEquals(1, result.getContent().size());
+
+        var em = result.getContent().iterator().next();
+        var d = em.getContent();
+        assertNotNull(d);
+        assertEquals("Franz Fanon - 1", d.getAuthor());
+        assertEquals(LocalDate.of(2020, 11, 29), d.getLaunchDate());
+        assertEquals(66.1, d.getPrice());
+        assertEquals("Peau noire, masques blancs - 1 edition", d.getTitle());
     }
 
     @Test
@@ -247,157 +285,126 @@ public class BookServiceTest {
     }
 
     @Test
-    @Disabled("REASON: Still under development")
     void findAll() {
         List<Book> list = input.mockEntityList();
-        when(repository.findAll()).thenReturn(list);
-        List<BookDTO> books =  new ArrayList<>();// service.findAll(pageable);
+        Page<Book> page = new PageImpl<>(list);
+
+        when(repository.findAll(any(Pageable.class))).thenReturn(page);
+
+        PagedResourcesAssembler<Book> realAssembler = new PagedResourcesAssembler<>(
+                new HateoasPageableHandlerMethodArgumentResolver(),
+                UriComponentsBuilder.fromUriString("http://localhost/api").build()
+        );
+
+        org.springframework.test.util.ReflectionTestUtils.setField(service, "assembler", realAssembler);
+
+        Pageable pageable = PageRequest.of(0, 12, Sort.by(Sort.Direction.ASC, "firstName"));
+        var books = service.findAll(pageable);
 
         assertNotNull(books);
-        assertEquals(14, books.size());
+        assertNotNull(books.getContent());
+        assertFalse(books.getContent().isEmpty());
 
-        var personOne = books.get(1);
+        List<EntityModel<BookDTO>> booksList = books.getContent().stream().toList();
 
-        assertNotNull(personOne);
-        assertNotNull(personOne.getId());
-        assertNotNull(personOne.getLinks());
+        var firstBook = booksList.getFirst().getContent();
 
-        var links1 = personOne.getLinks();
+        assertNotNull(firstBook);
+        assertNotNull(firstBook.getLinks());
 
-        assertTrue(links1.stream()
-                .anyMatch(link -> link.getRel().value().equals("self")
-                        && link.getHref().endsWith("/api/book/1")
-                        && "GET".equals(link.getType())
-                )
-        );
+        assertEquals("Franz Fanon - 0", firstBook.getAuthor());
+        assertEquals(LocalDate.of(2020, 11, 29), firstBook.getLaunchDate());
+        assertEquals(65.1, firstBook.getPrice());
+        assertEquals("Peau noire, masques blancs - 0 edition", firstBook.getTitle());
 
-        assertTrue(links1.stream()
-                .anyMatch(link -> link.getRel().value().equals("findAll")
-                        && link.getHref().endsWith("/api/book")
-                        && "GET".equals(link.getType())
-                )
-        );
+        var linksOfFirstBook = firstBook.getLinks();
 
-        assertTrue(links1.stream()
-                .anyMatch(link -> link.getRel().value().equals("create")
-                        && link.getHref().endsWith("/api/book")
-                        && "POST".equals(link.getType())
-                )
-        );
+        var selfLink = linksOfFirstBook.getLink("self");
+        assertTrue(selfLink.isPresent(), "Link 'self' não encontrado");
+        assertTrue(selfLink.get().getHref().endsWith("/api/book/0"));
 
-        assertTrue(links1.stream()
-                .anyMatch(link -> link.getRel().value().equals("update")
-                        && link.getHref().endsWith("/api/book")
-                        && "PUT".equals(link.getType())
-                )
-        );
+        var findAllLink = linksOfFirstBook.getLink("findAll");
+        assertTrue(findAllLink.isPresent(), "Link 'findAll' não encontrado");
+        assertTrue(findAllLink.get().getHref().contains("/api/book?page="));
 
-        assertTrue(links1.stream()
-                .anyMatch(link -> link.getRel().value().equals("delete")
-                        && link.getHref().endsWith("/api/book/1")
-                        && "DELETE".equals(link.getType())
-                )
-        );
+        var createLink = linksOfFirstBook.getLink("create");
+        assertTrue(createLink.isPresent(), "Link 'create' não encontrado");
+        assertTrue(createLink.get().getHref().endsWith("/api/book"));
 
-        assertEquals("Franz Fanon - 1", personOne.getAuthor());
-        assertEquals("2020-11-29 13:50:05.878000", personOne.getLaunchDate());
-        assertEquals(65.10, personOne.getPrice());
-        assertEquals("Peau noire, masques blancs - 1ª edicao", personOne.getTitle());
+        var updateLink = linksOfFirstBook.getLink("update");
+        assertTrue(updateLink.isPresent(), "Link 'update' não encontrado");
+        assertTrue(updateLink.get().getHref().endsWith("/api/book"));
 
-        var personFour = books.get(4);
+        var deleteLink = linksOfFirstBook.getLink("delete");
+        assertTrue(deleteLink.isPresent(), "Link 'delete' não encontrado");
+        assertTrue(deleteLink.get().getHref().endsWith("/api/book/0"));
 
-        assertNotNull(personFour);
-        assertNotNull(personFour.getId());
-        assertNotNull(personFour.getLinks());
+        var fourthBook = booksList.get(3).getContent();
 
-        var links4 = personFour.getLinks();
-        assertTrue(links4.stream()
-                .anyMatch(link -> link.getRel().value().equals("self")
-                        && link.getHref().endsWith("/api/book/4")
-                        && "GET".equals(link.getType())
-                )
-        );
+        assertNotNull(fourthBook);
+        assertNotNull(fourthBook.getId());
+        assertNotNull(fourthBook.getLinks());
 
-        assertTrue(links4.stream()
-                .anyMatch(link -> link.getRel().value().equals("findAll")
-                        && link.getHref().endsWith("/api/book")
-                        && "GET".equals(link.getType())
-                )
-        );
+        assertEquals("Franz Fanon - 3", fourthBook.getAuthor());
+        assertEquals(LocalDate.of(2020, 11, 29), fourthBook.getLaunchDate());
+        assertEquals(65.1, fourthBook.getPrice());
+        assertEquals("Peau noire, masques blancs - 3 edition", fourthBook.getTitle());
 
-        assertTrue(links4.stream()
-                .anyMatch(link -> link.getRel().value().equals("create")
-                        && link.getHref().endsWith("/api/book")
-                        && "POST".equals(link.getType())
-                )
-        );
 
-        assertTrue(links4.stream()
-                .anyMatch(link -> link.getRel().value().equals("update")
-                        && link.getHref().endsWith("/api/book")
-                        && "PUT".equals(link.getType())
-                )
-        );
+        var linksOfFourthBook = fourthBook.getLinks();
 
-        assertTrue(links4.stream()
-                .anyMatch(link -> link.getRel().value().equals("delete")
-                        && link.getHref().endsWith("/api/book/4")
-                        && "DELETE".equals(link.getType())
-                )
-        );
+        var selfLink4 = linksOfFourthBook.getLink("self");
+        assertTrue(selfLink4.isPresent(), "Link 'self' não encontrado");
+        assertTrue(selfLink4.get().getHref().endsWith("/api/book/3"));
 
-        assertEquals("Franz Fanon - 1", personFour.getAuthor());
-        assertEquals("2020-11-29 13:50:05.878000", personFour.getLaunchDate());
-        assertEquals(65.10, personFour.getPrice());
-        assertEquals("Peau noire, masques blancs - 4ª edição", personFour.getTitle());
+        var findAllLink4 = linksOfFourthBook.getLink("findAll");
+        assertTrue(findAllLink4.isPresent(), "Link 'findAll' não encontrado");
+        assertTrue(findAllLink4.get().getHref().contains("/api/book?page="));
 
-        var personSeven = books.get(7);
+        var createLink4 = linksOfFourthBook.getLink("create");
+        assertTrue(createLink4.isPresent(), "Link 'create' não encontrado");
+        assertTrue(createLink4.get().getHref().endsWith("/api/book"));
 
-        assertNotNull(personSeven);
-        assertNotNull(personSeven.getId());
-        assertNotNull(personSeven.getLinks());
+        var updateLink4 = linksOfFourthBook.getLink("update");
+        assertTrue(updateLink4.isPresent(), "Link 'update' não encontrado");
+        assertTrue(updateLink4.get().getHref().endsWith("/api/book"));
 
-        var links7 = personSeven.getLinks();
+        var deleteLink4 = linksOfFourthBook.getLink("delete");
+        assertTrue(deleteLink4.isPresent(), "Link 'delete' não encontrado");
+        assertTrue(deleteLink4.get().getHref().endsWith("/api/book/3"));
 
-        assertTrue(links7.stream()
-                .anyMatch(link -> link.getRel().value().equals("self")
-                        && link.getHref().endsWith("/api/book/7")
-                        && "GET".equals(link.getType())
-                )
-        );
+        var seventhBook = booksList.get(6).getContent();
 
-        assertTrue(links7.stream()
-                .anyMatch(link -> link.getRel().value().equals("findAll")
-                        && link.getHref().endsWith("/api/book")
-                        && "GET".equals(link.getType())
-                )
-        );
+        assertNotNull(seventhBook);
+        assertNotNull(seventhBook.getId());
+        assertNotNull(seventhBook.getLinks());
 
-        assertTrue(links7.stream()
-                .anyMatch(link -> link.getRel().value().equals("create")
-                        && link.getHref().endsWith("/api/book")
-                        && "POST".equals(link.getType())
-                )
-        );
+        assertEquals("Franz Fanon - 6", seventhBook.getAuthor());
+        assertEquals(LocalDate.of(2020, 11, 29), seventhBook.getLaunchDate());
+        assertEquals(65.1, seventhBook.getPrice());
+        assertEquals("Peau noire, masques blancs - 6 edition", seventhBook.getTitle());
 
-        assertTrue(links7.stream()
-                .anyMatch(link -> link.getRel().value().equals("update")
-                        && link.getHref().endsWith("/api/book")
-                        && "PUT".equals(link.getType())
-                )
-        );
+        var linksOfSeventhBook = seventhBook.getLinks();
 
-        assertTrue(links7.stream()
-                .anyMatch(link -> link.getRel().value().equals("delete")
-                        && link.getHref().endsWith("/api/book/7")
-                        && "DELETE".equals(link.getType())
-                )
-        );
+        var selfLink7 = linksOfSeventhBook.getLink("self");
+        assertTrue(selfLink7.isPresent(), "Link 'self' não encontrado");
+        assertTrue(selfLink7.get().getHref().endsWith("/api/book/6"));
 
-        assertEquals("Franz Fanon - 7", personSeven.getAuthor());
-        assertEquals("2020-11-29 13:50:05.878000", personSeven.getLaunchDate());
-        assertEquals(65.10, personSeven.getPrice());
-        assertEquals("Peau noire, masques blancs - 7ª edicao", personSeven.getTitle());
+        var findAllLink7 = linksOfSeventhBook.getLink("findAll");
+        assertTrue(findAllLink7.isPresent(), "Link 'findAll' não encontrado");
+        assertTrue(findAllLink7.get().getHref().contains("/api/book?page="));
+
+        var createLink7 = linksOfSeventhBook.getLink("create");
+        assertTrue(createLink7.isPresent(), "Link 'create' não encontrado");
+        assertTrue(createLink7.get().getHref().endsWith("/api/book"));
+
+        var updateLink7 = linksOfSeventhBook.getLink("update");
+        assertTrue(updateLink7.isPresent(), "Link 'update' não encontrado");
+        assertTrue(updateLink7.get().getHref().endsWith("/api/book"));
+
+        var deleteLink7 = linksOfSeventhBook.getLink("delete");
+        assertTrue(deleteLink7.isPresent(), "Link 'delete' não encontrado");
+        assertTrue(deleteLink7.get().getHref().endsWith("/api/book/6"));
     }
 
     @Test

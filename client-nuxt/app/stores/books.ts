@@ -1,5 +1,6 @@
 import { defineStore } from "pinia";
 import { Direction } from "~~/enums/Direction";
+import { FileTypes } from "~~/enums/FileTypes";
 import type { Book } from "~~/types/Book";
 import type { Data } from "~~/types/Data";
 import type { LinkProps } from "~~/types/LinkProps";
@@ -17,6 +18,7 @@ const defaultPageable = {
   page: 0,
   size: 12,
   direction: Direction.ASC,
+  sort: "author",
 } as Pageable;
 
 export const useMyBooksStore = defineStore("myBooksStore", {
@@ -25,6 +27,7 @@ export const useMyBooksStore = defineStore("myBooksStore", {
     data: null as Data | null,
     book: { ...defaultBook } as Partial<Book>,
     pageable: { ...defaultPageable },
+    authorOrTitleSearch: "",
   }),
 
   getters: {
@@ -80,6 +83,22 @@ export const useMyBooksStore = defineStore("myBooksStore", {
       }
     },
 
+    async findByAuthorOrTitle() {
+      if (this.authorOrTitleSearch === "") {
+        this.pageable.page === 0;
+        this.findAll();
+        return;
+      }
+
+      const { bookMappings, query, getFetchOptions } = useRoutesApi();
+      const url = `${bookMappings.findByAuthorOrTitle}/${this.authorOrTitleSearch}?${query(this.pageable)}`;
+
+      try {
+        this.data = await $fetch<Data>(url, getFetchOptions("GET"));
+        return "ok";
+      } catch (error) {}
+    },
+
     async create() {
       this.book.launchDate = this.toUniversalDateFormat(this.book.launchDate);
       const { bookMappings, getFetchOptions } = useRoutesApi();
@@ -126,6 +145,46 @@ export const useMyBooksStore = defineStore("myBooksStore", {
       }
     },
 
+    async exportPage(fileType: FileTypes.PDF | FileTypes.CSV | FileTypes.XLSX) {
+      const { bookMappings, query, getFetchOptions } = useRoutesApi();
+      const url = `${bookMappings.exportPage}?${query(this.pageable)}`;
+
+      try {
+        const response = await $fetch<Blob>(url, {
+          ...getFetchOptions("GET", undefined, fileType),
+          responseType: "blob",
+        });
+
+        if (import.meta.client) {
+          const blobUrl = window.URL.createObjectURL(response);
+
+          // Opcional: Se você quiser que o CSV baixe direto em vez de abrir em nova aba
+          if (fileType === FileTypes.CSV) {
+            const link = document.createElement("a");
+            link.href = blobUrl;
+            link.setAttribute("download", `relatorio.csv`);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+          } else {
+            // Mantém o comportamento original para PDF e XLSX
+            window.open(blobUrl, "_blank");
+          }
+
+          setTimeout(() => window.URL.revokeObjectURL(blobUrl), 1000);
+        }
+      } catch (error: any) {
+        throw new Error(error.message);
+      }
+    },
+
+    async getBooksReport(
+      fileType: FileTypes.PDF | FileTypes.CSV | FileTypes.XLSX,
+    ) {
+      this.pageable.size = await this.numBooks;
+      this.exportPage(fileType);
+    },
+
     findIndexByIdOnStorage(id: number) {
       return this.data?._embedded.books?.findIndex((index) => index.id === id);
     },
@@ -162,12 +221,16 @@ export const useMyBooksStore = defineStore("myBooksStore", {
 
     getPrevPage() {
       this.pageable.page--;
-      this.findAll();
+      this.authorOrTitleSearch === ""
+        ? this.findAll()
+        : this.findByAuthorOrTitle();
     },
 
     getNextPage() {
       this.pageable.page++;
-      this.findAll();
+      this.authorOrTitleSearch === ""
+        ? this.findAll()
+        : this.findByAuthorOrTitle();
     },
   },
 });

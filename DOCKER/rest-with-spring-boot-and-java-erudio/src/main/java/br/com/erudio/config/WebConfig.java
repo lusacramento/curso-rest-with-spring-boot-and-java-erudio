@@ -27,7 +27,7 @@ public class WebConfig implements WebMvcConfigurer {
             @Override
             public RequestMappingHandlerMapping getRequestMappingHandlerMapping() {
                 RequestMappingHandlerMapping mapping = new RequestMappingHandlerMapping();
-                // Isso desativa o PathPatternParser e força o AntPathMatcher globalmente
+                
                 mapping.setPatternParser(null);
                 return mapping;
             }
@@ -39,8 +39,7 @@ public class WebConfig implements WebMvcConfigurer {
         var allowedOrigins = corsOriginPatterns.split(",");
         registry.addMapping("/**")
                 .allowedOrigins((allowedOrigins))
-               // .allowedMethods("GET", "POST", "PUT", "PACTH", "DELETE", "OPTIONS") verb filter
-                .allowedMethods("*") // all verbs
+                .allowedMethods("*") 
                 .allowCredentials(true);
 
     }
@@ -56,5 +55,4 @@ public class WebConfig implements WebMvcConfigurer {
                 .mediaType("xml", MediaType.APPLICATION_XML)
                 .mediaType("yaml", MediaType.APPLICATION_YAML);
     }
-
 }

@@ -114,8 +114,6 @@ class PersonControllerV1XmlTest extends AbstractIntegrationTest {
     @Test
     @Order(3)
     void updateTest() throws JsonProcessingException {
-
-//        FIND LAST ID
         Long id = person.getId();
 
         var contentOfFindById = given(specification)
@@ -133,7 +131,6 @@ class PersonControllerV1XmlTest extends AbstractIntegrationTest {
 
         PersonDTOV1 personToBeAltered = objectMapper.readValue(contentOfFindById, PersonDTOV1.class);
 
-//        SET USER
         personToBeAltered.setFirstName("Claudio");
         personToBeAltered.setLastName("Santoro");
         personToBeAltered.setAddress("Manaus, Ceará, Brazil");
@@ -157,7 +154,6 @@ class PersonControllerV1XmlTest extends AbstractIntegrationTest {
 
         PersonDTOV1 replacedPerson = objectMapper.readValue(contentOfUpdate, PersonDTOV1.class);
 
-        // Assertations
         assertNotNull(replacedPerson.getId());
         assertNotNull(replacedPerson.getFirstName());
         assertNotNull(replacedPerson.getLastName());
@@ -255,7 +251,6 @@ class PersonControllerV1XmlTest extends AbstractIntegrationTest {
         assertFalse(personOne.getEnabled());
         assertEquals("https://pub.erudio.com.br/meus-cursos", personOne.getProfileUrl());
         assertEquals("https://raw.githubusercontent.com/leandrocgsi/rest-with-spring-boot-and-java-erudio/refs/heads/main/photos/00_some_person.jpg", personOne.getPhotoUrl());
-
 
         PersonDTOV1 personFour = people.get(3);
 

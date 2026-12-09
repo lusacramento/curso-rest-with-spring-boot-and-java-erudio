@@ -10,19 +10,11 @@ import br.com.erudio.integrationtests.testcontainers.AbstractIntegrationTest;
 import br.com.erudio.utils.auth.Authenticator;
 import br.com.erudio.utils.specification.Specification;
 import com.fasterxml.jackson.core.JsonProcessingException;
-import io.restassured.builder.RequestSpecBuilder;
-import io.restassured.config.EncoderConfig;
-import io.restassured.config.RestAssuredConfig;
-import io.restassured.filter.log.LogDetail;
-import io.restassured.filter.log.RequestLoggingFilter;
-import io.restassured.filter.log.ResponseLoggingFilter;
-import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 import org.junit.jupiter.api.*;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 
-import java.util.Arrays;
 import java.util.List;
 
 import static io.restassured.RestAssured.given;
@@ -45,7 +37,6 @@ class PersonControllerV1YamlTest extends AbstractIntegrationTest {
 
         person = new PersonDTOV1();
         person = PersonMock.mockPerson("Male");
-
     }
 
     @Test
@@ -116,7 +107,6 @@ class PersonControllerV1YamlTest extends AbstractIntegrationTest {
     @Order(3)
     void updateTest() throws JsonProcessingException {
 
-//        FIND LAST ID
         Long id = person.getId();
 
         var foundPerson = given(specification)
@@ -134,7 +124,6 @@ class PersonControllerV1YamlTest extends AbstractIntegrationTest {
 
         PersonDTOV1 personToBeAltered = new PersonDTOV1();
 
-//        SET USER
         personToBeAltered.setId(foundPerson.getId());
         personToBeAltered.setFirstName("Claudio");
         personToBeAltered.setLastName("Santoro");
@@ -157,7 +146,7 @@ class PersonControllerV1YamlTest extends AbstractIntegrationTest {
                 .body()
                 .as(PersonDTOV1.class, objectMapper);
 
-        // Assertations
+        
         assertNotNull(replacedPerson.getId());
         assertNotNull(replacedPerson.getFirstName());
         assertNotNull(replacedPerson.getLastName());
@@ -298,7 +287,6 @@ class PersonControllerV1YamlTest extends AbstractIntegrationTest {
         assertTrue(personOne.getEnabled());
         assertEquals("https://pub.erudio.com.br/meus-cursos", personOne.getProfileUrl());
         assertEquals("https://raw.githubusercontent.com/leandrocgsi/rest-with-spring-boot-and-java-erudio/refs/heads/main/photos/00_some_person.jpg", personOne.getPhotoUrl());
-
 
         PersonDTOV1 personFour = people.get(3);
 

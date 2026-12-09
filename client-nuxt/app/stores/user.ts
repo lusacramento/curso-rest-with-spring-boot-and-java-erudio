@@ -2,25 +2,39 @@ import { defineStore } from "pinia";
 import type { Credentials } from "~~/types/Credentials";
 import type { ResponseCredentials } from "~~/types/ResponseCredentials";
 
-const defaultCredentials: ResponseCredentials = {
+const defaultCredentials: Partial<ResponseCredentials> = {
   username: "",
   authenticated: false,
   expiration: null,
   accessToken: "",
   refreshToken: "",
+  roles: [],
 };
 
 export const useMyUserStore = defineStore("myUserStore", {
   state: () => {
-    const credentialsCookie = useCookie<ResponseCredentials>("credentials", {
-      default: () => defaultCredentials,
-      watch: true,
-    });
+    const credentialsCookie = useCookie<Partial<ResponseCredentials>>(
+      "credentials",
+      {
+        default: () => ({ ...defaultCredentials, roles: [] }),
+        watch: true,
+      },
+    );
 
     return {
       credentials: credentialsCookie.value || defaultCredentials,
     };
   },
+
+  getters: {
+    userRoles: (state): string[] => state.credentials.roles ?? [],
+    canManage(): boolean {
+      return (
+        this.userRoles.includes("ADMIN") || this.userRoles.includes("MANAGER")
+      );
+    },
+  },
+  
   actions: {
     async fetchRegister(credentials: Credentials) {
       try {
@@ -57,26 +71,22 @@ export const useMyUserStore = defineStore("myUserStore", {
 
         return "ok";
       } catch (error: any) {
-        console.log(error);
         throw new Error(error);
       }
     },
 
     login(response: ResponseCredentials) {
+      this.credentials.idUser = response.idUser;
       this.credentials.username = response.username;
       this.credentials.authenticated = response.authenticated;
       this.credentials.expiration = response.expiration;
       this.credentials.accessToken = response.accessToken;
       this.credentials.refreshToken = response.refreshToken;
+      this.credentials.roles = response.roles ?? [];
     },
 
     async logout() {
-      this.credentials.username = "";
-      this.credentials.authenticated = false;
-      this.credentials.expiration = null;
-      this.credentials.accessToken = "";
-      this.credentials.refreshToken = "";
-
+      this.credentials = { ...defaultCredentials };
       const cookie = useCookie("credentials");
       cookie.value = null;
 

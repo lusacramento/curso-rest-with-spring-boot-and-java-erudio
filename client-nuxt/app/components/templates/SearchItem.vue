@@ -1,30 +1,49 @@
 <template>
   <BForm>
     <BFormLabel visually-hidden>
-      Pesquisa por primeiro nome
+      Pesquisa
     </BFormLabel>
     <BInputGroup>
       <BInputGroupText>
         <BIcon icon="bi:search" margin="2" />
       </BInputGroupText>
-      <BFormInput v-model="firstNameSearch" class="people-header-item" type="text" placeholder="Primeiro Nome..."
-        @update:model-value="update()" />
+      <!-- Agora usamos a propriedade computada segura -->
+      <BFormInput v-model="searchData" class="people-header-item" type="text" :placeholder="placeholder" />
     </BInputGroup>
   </BForm>
 </template>
 
 <script lang="ts" setup>
-const { firstNameSearch } = storeToRefs(useMyPeopleStore())
+import type { Pageable } from '~~/types/Pageable'
 
-const { findByName } = useMyPeopleStore()
-const { pageable } = storeToRefs(useMyPeopleStore())
-
-function update() {
-  pageable.value.page = 0
-  findByName()
+interface SearchContext {
+  data: Ref<string>
+  pageable: Ref<Pageable>
+  find: () => void
+  placeholder: string
 }
 
+const context = inject<SearchContext>('search_context')
 
+
+const placeholder = computed(() => context?.placeholder)
+const searchData = computed({
+  get() {
+    return context?.data.value ?? ''
+  },
+  set(newValue) {
+    if (context) {
+      context.data.value = newValue
+
+      context.pageable.value.page = 0
+      debounceFind()
+    }
+  }
+})
+
+const debounceFind = useDebounceFn(() => {
+  context?.find()
+}, 1000)
 </script>
 
 <style scoped>

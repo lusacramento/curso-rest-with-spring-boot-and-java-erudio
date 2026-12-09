@@ -6,23 +6,20 @@ import br.com.erudio.model.Person;
 import br.com.erudio.repository.PersonRepository;
 import br.com.erudio.utils.mocks.MockPerson;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.*;
+import org.springframework.data.web.HateoasPageableHandlerMethodArgumentResolver;
 import org.springframework.data.web.PagedResourcesAssembler;
 import org.springframework.hateoas.EntityModel;
 import org.springframework.hateoas.Link;
 import org.springframework.hateoas.PagedModel;
+import org.springframework.web.util.UriComponentsBuilder;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -43,7 +40,6 @@ class PersonServiceV1Test {
 
     @Mock
     PagedResourcesAssembler<PersonDTOV1> assembler;
-
 
     @BeforeEach
     void setUp() {
@@ -127,7 +123,7 @@ class PersonServiceV1Test {
         when(repository.findByName("alb", pageable)).thenReturn(page);
 
         PersonDTOV1 dto = input.mockDTO(1);
-        // Assume links are added, or skip link checks for simplicity
+        
         EntityModel<PersonDTOV1> entityModel = EntityModel.of(dto);
         PagedModel<EntityModel<PersonDTOV1>> pagedModel = mock(PagedModel.class);
         when(pagedModel.getContent()).thenReturn(List.of(entityModel));
@@ -325,157 +321,127 @@ class PersonServiceV1Test {
     }
 
     @Test
-    @Disabled("REASON: Still under development")
     void findAll() {
         List<Person> list = input.mockEntityList();
-        when(repository.findAll()).thenReturn(list);
-        List<PersonDTOV1> people =  new ArrayList<>();// service.findAll(pageable);
+        Page<Person> page = new PageImpl<>(list);
+
+        when(repository.findAll(any(Pageable.class))).thenReturn(page);
+
+        PagedResourcesAssembler<Person> realAssembler = new PagedResourcesAssembler<>(
+                new HateoasPageableHandlerMethodArgumentResolver(),
+                UriComponentsBuilder.fromUriString("http://localhost/api").build()
+        );
+
+        org.springframework.test.util.ReflectionTestUtils.setField(service, "assembler", realAssembler);
+
+        Pageable pageable = PageRequest.of(0, 12, Sort.by(Sort.Direction.ASC, "firstName"));
+        var people = service.findAll(pageable);
 
         assertNotNull(people);
-        assertEquals(14, people.size());
+        assertNotNull(people.getContent());
+        assertFalse(people.getContent().isEmpty());
 
-        var personOne = people.get(1);
+        List<EntityModel<PersonDTOV1>> peopleList = people.getContent().stream().toList();
 
-        assertNotNull(personOne);
-        assertNotNull(personOne.getId());
-        assertNotNull(personOne.getLinks());
+        var firstPerson = peopleList.getFirst().getContent();
 
-        var links1 = personOne.getLinks();
+        assertNotNull(firstPerson);
+        assertNotNull(firstPerson.getLinks());
 
-        assertTrue(links1.stream()
-                .anyMatch(link -> link.getRel().value().equals("self")
-                        && link.getHref().endsWith("/api/v1/person/1")
-                        && "GET".equals(link.getType())
-                )
-        );
+        assertEquals("First Name Test0", firstPerson.getFirstName());
+        assertEquals("Last Name Test0", firstPerson.getLastName());
+        assertEquals("Address Test0", firstPerson.getAddress());
+        assertEquals("Male", firstPerson.getGender());
 
-        assertTrue(links1.stream()
-                .anyMatch(link -> link.getRel().value().equals("findAll")
-                        && link.getHref().endsWith("/api/v1/person")
-                        && "GET".equals(link.getType())
-                )
-        );
+        var linksOfFirstPerson = firstPerson.getLinks();
 
-        assertTrue(links1.stream()
-                .anyMatch(link -> link.getRel().value().equals("create")
-                        && link.getHref().endsWith("/api/v1/person")
-                        && "POST".equals(link.getType())
-                )
-        );
+        var selfLink = linksOfFirstPerson.getLink("self");
+        assertTrue(selfLink.isPresent(), "Link 'self' não encontrado");
+        assertTrue(selfLink.get().getHref().endsWith("/api/v1/person/0"));
 
-        assertTrue(links1.stream()
-                .anyMatch(link -> link.getRel().value().equals("update")
-                        && link.getHref().endsWith("/api/v1/person")
-                        && "PUT".equals(link.getType())
-                )
-        );
+        var findAllLink = linksOfFirstPerson.getLink("findAll");
+        assertTrue(findAllLink.isPresent(), "Link 'findAll' não encontrado");
+        assertTrue(findAllLink.get().getHref().contains("/api/v1/person?page="));
 
-        assertTrue(links1.stream()
-                .anyMatch(link -> link.getRel().value().equals("delete")
-                        && link.getHref().endsWith("/api/v1/person/1")
-                        && "DELETE".equals(link.getType())
-                )
-        );
+        var createLink = linksOfFirstPerson.getLink("create");
+        assertTrue(createLink.isPresent(), "Link 'create' não encontrado");
+        assertTrue(createLink.get().getHref().endsWith("/api/v1/person"));
 
-        assertEquals("First Name Test1", personOne.getFirstName());
-        assertEquals("Last Name Test1", personOne.getLastName());
-        assertEquals("Address Test1", personOne.getAddress());
-        assertEquals("Female", personOne.getGender());
+        var updateLink = linksOfFirstPerson.getLink("update");
+        assertTrue(updateLink.isPresent(), "Link 'update' não encontrado");
+        assertTrue(updateLink.get().getHref().endsWith("/api/v1/person"));
 
-        var personFour = people.get(4);
+        var deleteLink = linksOfFirstPerson.getLink("delete");
+        assertTrue(deleteLink.isPresent(), "Link 'delete' não encontrado");
+        assertTrue(deleteLink.get().getHref().endsWith("/api/v1/person/0"));
 
-        assertNotNull(personFour);
-        assertNotNull(personFour.getId());
-        assertNotNull(personFour.getLinks());
+        var fourthPerson = peopleList.get(3).getContent();
 
-        var links4 = personFour.getLinks();
-        assertTrue(links4.stream()
-                .anyMatch(link -> link.getRel().value().equals("self")
-                        && link.getHref().endsWith("/api/v1/person/4")
-                        && "GET".equals(link.getType())
-                )
-        );
+        assertNotNull(fourthPerson);
+        assertNotNull(fourthPerson.getId());
+        assertNotNull(fourthPerson.getLinks());
 
-        assertTrue(links4.stream()
-                .anyMatch(link -> link.getRel().value().equals("findAll")
-                        && link.getHref().endsWith("/api/v1/person")
-                        && "GET".equals(link.getType())
-                )
-        );
+        assertEquals("First Name Test3", fourthPerson.getFirstName());
+        assertEquals("Last Name Test3", fourthPerson.getLastName());
+        assertEquals("Address Test3", fourthPerson.getAddress());
+        assertEquals("Female", fourthPerson.getGender());
 
-        assertTrue(links4.stream()
-                .anyMatch(link -> link.getRel().value().equals("create")
-                        && link.getHref().endsWith("/api/v1/person")
-                        && "POST".equals(link.getType())
-                )
-        );
 
-        assertTrue(links4.stream()
-                .anyMatch(link -> link.getRel().value().equals("update")
-                        && link.getHref().endsWith("/api/v1/person")
-                        && "PUT".equals(link.getType())
-                )
-        );
+        var linksOfFourthPerson = fourthPerson.getLinks();
 
-        assertTrue(links4.stream()
-                .anyMatch(link -> link.getRel().value().equals("delete")
-                        && link.getHref().endsWith("/api/v1/person/4")
-                        && "DELETE".equals(link.getType())
-                )
-        );
+        var selfLink4 = linksOfFourthPerson.getLink("self");
+        assertTrue(selfLink4.isPresent(), "Link 'self' não encontrado");
+        assertTrue(selfLink4.get().getHref().endsWith("/api/v1/person/3"));
 
-        assertEquals("First Name Test4", personFour.getFirstName());
-        assertEquals("Last Name Test4", personFour.getLastName());
-        assertEquals("Address Test4", personFour.getAddress());
-        assertEquals("Male", personFour.getGender());
+        var findAllLink4 = linksOfFourthPerson.getLink("findAll");
+        assertTrue(findAllLink4.isPresent(), "Link 'findAll' não encontrado");
+        assertTrue(findAllLink4.get().getHref().contains("/api/v1/person?page="));
 
-        var personSeven = people.get(7);
+        var createLink4 = linksOfFourthPerson.getLink("create");
+        assertTrue(createLink4.isPresent(), "Link 'create' não encontrado");
+        assertTrue(createLink4.get().getHref().endsWith("/api/v1/person"));
 
-        assertNotNull(personSeven);
-        assertNotNull(personSeven.getId());
-        assertNotNull(personSeven.getLinks());
+        var updateLink4 = linksOfFourthPerson.getLink("update");
+        assertTrue(updateLink4.isPresent(), "Link 'update' não encontrado");
+        assertTrue(updateLink4.get().getHref().endsWith("/api/v1/person"));
 
-        var links7 = personSeven.getLinks();
+        var deleteLink4 = linksOfFourthPerson.getLink("delete");
+        assertTrue(deleteLink4.isPresent(), "Link 'delete' não encontrado");
+        assertTrue(deleteLink4.get().getHref().endsWith("/api/v1/person/3"));
 
-        assertTrue(links7.stream()
-                .anyMatch(link -> link.getRel().value().equals("self")
-                        && link.getHref().endsWith("/api/v1/person/7")
-                        && "GET".equals(link.getType())
-                )
-        );
+        var seventhPerson = peopleList.get(6).getContent();
 
-        assertTrue(links7.stream()
-                .anyMatch(link -> link.getRel().value().equals("findAll")
-                        && link.getHref().endsWith("/api/v1/person")
-                        && "GET".equals(link.getType())
-                )
-        );
+        assertNotNull(seventhPerson);
+        assertNotNull(seventhPerson.getId());
+        assertNotNull(seventhPerson.getLinks());
 
-        assertTrue(links7.stream()
-                .anyMatch(link -> link.getRel().value().equals("create")
-                        && link.getHref().endsWith("/api/v1/person")
-                        && "POST".equals(link.getType())
-                )
-        );
+        assertEquals("First Name Test6", seventhPerson.getFirstName());
+        assertEquals("Last Name Test6", seventhPerson.getLastName());
+        assertEquals("Address Test6", seventhPerson.getAddress());
+        assertEquals("Male", seventhPerson.getGender());
 
-        assertTrue(links7.stream()
-                .anyMatch(link -> link.getRel().value().equals("update")
-                        && link.getHref().endsWith("/api/v1/person")
-                        && "PUT".equals(link.getType())
-                )
-        );
+        var linksOfSeventhPerson = seventhPerson.getLinks();
 
-        assertTrue(links7.stream()
-                .anyMatch(link -> link.getRel().value().equals("delete")
-                        && link.getHref().endsWith("/api/v1/person/7")
-                        && "DELETE".equals(link.getType())
-                )
-        );
+        var selfLink7 = linksOfSeventhPerson.getLink("self");
+        assertTrue(selfLink7.isPresent(), "Link 'self' não encontrado");
+        assertTrue(selfLink7.get().getHref().endsWith("/api/v1/person/6"));
 
-        assertEquals("First Name Test7", personSeven.getFirstName());
-        assertEquals("Last Name Test7", personSeven.getLastName());
-        assertEquals("Address Test7", personSeven.getAddress());
-        assertEquals("Female", personSeven.getGender());
+        var findAllLink7 = linksOfSeventhPerson.getLink("findAll");
+        assertTrue(findAllLink7.isPresent(), "Link 'findAll' não encontrado");
+        assertTrue(findAllLink7.get().getHref().contains("/api/v1/person?page="));
+
+        var createLink7 = linksOfSeventhPerson.getLink("create");
+        assertTrue(createLink7.isPresent(), "Link 'create' não encontrado");
+        assertTrue(createLink7.get().getHref().endsWith("/api/v1/person"));
+
+      var updateLink7 = linksOfSeventhPerson.getLink("update");
+        assertTrue(updateLink7.isPresent(), "Link 'update' não encontrado");
+        assertTrue(updateLink7.get().getHref().endsWith("/api/v1/person"));
+
+     var deleteLink7 = linksOfSeventhPerson.getLink("delete");
+        assertTrue(deleteLink7.isPresent(), "Link 'delete' não encontrado");
+        assertTrue(deleteLink7.get().getHref().endsWith("/api/v1/person/6"));
+
     }
 
     @Test

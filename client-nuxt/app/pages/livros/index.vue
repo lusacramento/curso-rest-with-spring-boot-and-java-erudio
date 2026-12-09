@@ -21,13 +21,13 @@ definePageMeta({
 
 const { toast, set, show } = useToast()
 
-const { findAll, remove, getPrevPage, getNextPage } = useMyBooksStore()
+const { findAll, remove, getPrevPage, getNextPage, findByAuthorOrTitle } = useMyBooksStore()
 await useAsyncData('fetch-books', async () => {
   await findAll()
   return true
 })
 
-const { books, isSomeElements, pageable, page } = storeToRefs(useMyBooksStore())
+const { books, isSomeElements, pageable, page, authorOrTitleSearch } = storeToRefs(useMyBooksStore())
 
 onMounted(() => {
   if (toast.value.content && !toast.value.show) show()
@@ -61,6 +61,14 @@ async function removeBook(book: Book) {
 provide('pagination_context', {
   pageable, // Passa a referência reativa da propriedade
   findAll: findAll
+})
+
+provide('search_context', {
+  data: authorOrTitleSearch,
+  pageable,
+  find: findByAuthorOrTitle,
+  placeholder: "Busque por autor ou título..."
+
 })
 </script>
 

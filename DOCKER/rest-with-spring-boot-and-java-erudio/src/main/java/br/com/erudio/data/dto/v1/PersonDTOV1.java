@@ -2,7 +2,6 @@ package br.com.erudio.data.dto.v1;
 
 import br.com.erudio.model.Book;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import jakarta.persistence.Column;
 import org.springframework.hateoas.RepresentationModel;
 import org.springframework.hateoas.server.core.Relation;
 
@@ -16,15 +15,12 @@ public class PersonDTOV1 extends RepresentationModel<PersonDTOV1> implements Ser
 
     private Long id;
 
-//    @JsonProperty("first_name")
     private String firstName;
 
-//    @JsonProperty("last_name")
     private String lastName;
 
     private String address;
 
-//    @JsonIgnore
     private String gender;
 
     private Boolean enabled;

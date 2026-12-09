@@ -11,15 +11,12 @@ public class PersonDTOV1 implements Serializable {
 
     private Long id;
 
-//    @JsonProperty("first_name")
     private String firstName;
 
-//    @JsonProperty("last_name")
     private String lastName;
 
     private String address;
 
-//    @JsonIgnore
     private String gender;
 
     private Boolean enabled;

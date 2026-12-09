@@ -20,6 +20,7 @@ definePageMeta({
 })
 
 const { findAll } = useMyPeopleStore()
+import { FileTypes } from '~~/enums/FileTypes'
 import { Messages } from '~~/enums/Messages'
 import type { Person } from '~~/types/Person'
 
@@ -30,7 +31,7 @@ await useAsyncData('fetch-people', async () => {
 
 const { people, firstNameSearch, isSomeElements, pageable, page } = storeToRefs(useMyPeopleStore())
 
-const { remove, disable, getPrevPage, getNextPage } = useMyPeopleStore()
+const { remove, disable, getPrevPage, getNextPage, findByName } = useMyPeopleStore()
 const { toast, set, show } = useToast()
 
 onMounted(() => {
@@ -79,7 +80,7 @@ async function getReport(person: Person) {
 
 async function exportPage() {
   try {
-    await useMyPeopleStore().exportPage()
+    await useMyPeopleStore().exportPage(FileTypes.PDF)
   } catch (error) {
     if (error)
       await set({ title: Messages.ERROR, content: Messages.ERROR_REPORT, schema: 'error' })
@@ -117,7 +118,15 @@ async function disablePerson(person: Person) {
 provide('pagination_context', {
   pageable, // Passa a referência reativa da propriedade
   findAll: findAll
-})</script>
+})
+
+provide('search_context', {
+  data: firstNameSearch,
+  pageable,
+  find: findByName,
+  placeholder: "Busque por primeiro nome..."
+})
+</script>
 
 <style scoped>
 span {

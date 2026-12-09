@@ -1,6 +1,5 @@
 package br.com.erudio.integrationtests.controllers.withjson;
 
-
 import br.com.erudio.config.TestConfigs;
 import br.com.erudio.integrationtests.dto.BookDTO;
 import br.com.erudio.integrationtests.dto.security.TokenDTO;
@@ -43,7 +42,6 @@ public class BookControllerJsonTest extends AbstractIntegrationTest {
 
         book = new BookDTO();
         book = BookMock.mockBook();
-
     }
 
     @Test
@@ -111,7 +109,6 @@ public class BookControllerJsonTest extends AbstractIntegrationTest {
     @Order(3)
     void updateTest() throws JsonProcessingException {
 
-//        FIND LAST ID
         Long id = book.getId();
 
         var contentOfFindById = given(specification)
@@ -128,7 +125,6 @@ public class BookControllerJsonTest extends AbstractIntegrationTest {
 
         BookDTO bookToBeAltered = objectMapper.readValue(contentOfFindById, BookDTO.class);
 
-//        SET USER
         bookToBeAltered.setAuthor("David Brubeck");
         bookToBeAltered.setLaunchDate(LocalDate.of(1965, 11, 29));
         bookToBeAltered.setPrice(33.1);
@@ -148,7 +144,6 @@ public class BookControllerJsonTest extends AbstractIntegrationTest {
 
         BookDTO replacedPerson = objectMapper.readValue(contentOfUpdate, BookDTO.class);
 
-        // Assertations
         assertNotNull(replacedPerson.getId());
         assertNotNull(replacedPerson.getAuthor());
         assertNotNull(replacedPerson.getLaunchDate());
@@ -214,5 +209,48 @@ public class BookControllerJsonTest extends AbstractIntegrationTest {
         assertEquals(LocalDate.of(1998, 12, 05), bookFour.getLaunchDate());
         assertEquals(43.82, bookFour.getPrice());
         assertEquals("Agile and Iterative Development: A Manager’s Guide", bookFour.getTitle());
+    }
+
+    @Order(6)
+    @Test
+    void findByAuthorOrTitle() throws JsonProcessingException {
+        tokenDto = Authenticator.signin();
+
+        var content = given(specification)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .pathParam("search", "steve")
+                .queryParams(
+                        "page", 0,
+                        "size", 12,
+                        "direction", "asc",
+                        "sort", "author"
+                )
+                .when()
+                .get("/findBookByAuthorOrTitle/{search}")
+                .then()
+                .statusCode(200)
+                .contentType(MediaType.APPLICATION_JSON_VALUE)
+                .extract()
+                .body()
+                .asString();
+
+        WrapperBookDTO wrapper = objectMapper.readValue(content, WrapperBookDTO.class);
+        List<BookDTO> books = wrapper.getEmbedded().getBooks();
+
+        assertFalse(books.isEmpty()); 
+
+        BookDTO firstBook = books.getFirst();
+        assertNotNull(firstBook.getId());
+        assertEquals("Steve Krug", firstBook.getAuthor());
+        assertEquals(LocalDate.of(2004, 11, 2), firstBook.getLaunchDate());
+        assertEquals(110.54, firstBook.getPrice());
+        assertEquals("Don’t Make Me Think: A Common Sense Approach to Web Usability", firstBook.getTitle());
+
+        BookDTO twelvethBook = books.get(11);
+        assertNotNull(twelvethBook.getId());
+        assertEquals("Steven S. Skiena", twelvethBook.getAuthor());
+        assertEquals(LocalDate.of(1982, 10, 25), twelvethBook.getLaunchDate());
+        assertEquals(111.51, twelvethBook.getPrice());
+        assertEquals("The Algorithm Design Manual", twelvethBook.getTitle());
     }
 }

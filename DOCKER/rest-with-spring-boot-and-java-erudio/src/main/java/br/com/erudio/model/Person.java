@@ -42,7 +42,7 @@ public class Person implements Serializable {
     @Column(name = "photo_url", length = 80)
     private String photoUrl;
 
-    @ManyToMany(fetch = FetchType.EAGER)
+    @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
             name = "person_books",
             joinColumns = @JoinColumn(name = "person_id"),

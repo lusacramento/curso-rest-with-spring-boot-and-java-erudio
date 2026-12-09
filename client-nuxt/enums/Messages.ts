@@ -7,6 +7,7 @@ export const enum Messages {
   SUCCESS_ALTERED = "Dados alterados com sucesso",
   SUCCESS_CREATED = "Dados cadastrados com sucesso",
   SUCCESS_DISABLED_PERSON = "Pessoa desabilitada com sucesso",
+  SUCCESS_PROCESS_COMPLETED = "Processamento concluído com sucesso.",
 
   // Alert messages
   ALERT = "Atenção",
@@ -22,4 +23,10 @@ export const enum Messages {
   ERROR_DELETED = "Houve um erro ao tentar apagar o dado",
   ERROR_NOT_FOUND = "Dados não encontrados",
   ERROR_REPORT = "Não foi possível gerar o relatório",
+  ERROR_SIZE_EXCEEDED = "Tamanho de arquivo excedido.",
+  ERROR_INVALID_EXTENSION = "Extensão de arquivo inválida.",
+  ERROR_FILE_REQUIRED = "Arquivo é obrigatório.",
+  ERROR_PROCESS_FAILED = "Erro ao processar arquivo.",
+  ERROR_PROCESS_STORE = "Erro ao processar na store:",
+  ERROR_FORBIDDEN = "Você não tem acesso para esta operação.",
 }
